@@ -1270,6 +1270,11 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .shead h2,.sethead h2{grid-column:2;text-align:center;line-height:1.1}
 .shead::after,.sethead::after{content:"";grid-column:3}
 @media (max-width:480px){.shead h2,.sethead h2{font-size:22px}}
+/* coringas por cima do efeito de TV antiga (as linhas e o escurecido deixavam eles com cara de borrados) */
+.rail{z-index:55!important}
+.shelf{position:relative;z-index:55}
+#jpop{z-index:70}
+.flyj{z-index:120}
 </style>
 </head>
 <body>
@@ -1870,6 +1875,7 @@ const BOSS_ROUNDS=[3,6,8];
 function buildChallenges(){
   const normal=shuffle(CH.slice()), boss=shuffle(BOSS.slice()), out=[];
   for(let r=1;r<=MAXR;r++) out.push(BOSS_ROUNDS.includes(r)?boss.shift():normal[(r-1)%normal.length]);
+  if(out[0].ban){ const k=out.findIndex((c,i)=>i>0&&!c.boss&&!c.ban); if(k>0){ const t=out[0]; out[0]=out[k]; out[k]=t; } }
   return out;
 }
 
@@ -2007,6 +2013,7 @@ function newHand(first){
   const hs=()=>7; // 7 pedras para cada um; no 1×1 sobram 14 no banco
   P.forEach((p,i)=>{ for(let k=0;k<hs(i);k++) p.hand.push(deck.pop()); });
   bank=deck; hand=P[0].hand; sortHand();
+  if(banNum!==null){ const cnt=n=>hand.filter(t=>t[0]===n||t[1]===n).length; const lo=Math.min(...[0,1,2,3,4,5,6].map(cnt)); const opts=[0,1,2,3,4,5,6].filter(n=>cnt(n)===lo); banNum=opts[Math.floor(Math.random()*opts.length)]; }
   if(NET.on) netHandReset();
   else if(has("purista")) P.forEach((p,i)=>{ if(p.bot&&p.hand.length) p.reveal=p.hand[Math.floor(Math.random()*p.hand.length)]; });
   // quem começa
@@ -2033,6 +2040,7 @@ function nextTurn(stay){
   const p=P[turn];
   if(p.skip>0){ p.skip--; say(turn,"perdeu a vez"); render(); busy=true; sched(()=>nextTurn(),cfg.anim?650:30); return; }
   if(lockEnd){ lockEnd.turns--; if(lockEnd.turns<=0) lockEnd=null; }
+  p.tb=0;
   render();
   if(p.bot){ const pi=turn; busy=true; sched(()=>botTurn(pi), cfg.anim?(420+Math.random()*260)*SPD():20); }
   else if(!p.remote) humanTurnStart();
@@ -2041,10 +2049,11 @@ function humanTurnStart(){
   const mv=movesFor(0);
   if(mv.length){ msg(chain.length?"Sua vez: toque numa pedra e depois na ponta da mesa.":"Sua vez de sair: toque numa pedra e depois no centro da mesa."); }
   else if(canBuy(0)) msg("Nenhuma pedra encaixa: compre do banco.","bad");
-  else msg(bank.length?"Nenhuma pedra encaixa e neste nível você não compra: passe a vez.":"Nenhuma pedra encaixa e o banco está vazio: passe a vez.","bad");
+  else msg(bank.length&&(P[0].tb||0)>=MAXBUY?"Você já comprou 2 pedras nesta vez: passe a vez.":bank.length?"Nenhuma pedra encaixa e neste nível você não compra: passe a vez.":"Nenhuma pedra encaixa e o banco está vazio: passe a vez.","bad");
   render();
 }
-const canBuy=pi=>bank.length>0&&!(pi===0&&(chs[round-1]||{}).nobuy);
+const MAXBUY=2;   // compras por vez: depois de 2 sem jogada, passa
+const canBuy=pi=>bank.length>0&&!(pi===0&&(chs[round-1]||{}).nobuy)&&!(P[pi]&&(P[pi].tb||0)>=MAXBUY);
 function drawFor(pi){
   if(!bank.length) return null;
   if(hasP(pi,"seis")&&bank.length>=2){
@@ -2053,9 +2062,9 @@ function drawFor(pi){
     let keep=a, back=b;
     if(ok(b)&&!ok(a)) {keep=b;back=a;} else if(ok(a)===ok(b)&&pips(b)>pips(a)) {keep=b;back=a;}
     bank.splice(Math.floor(Math.random()*(bank.length+1)),0,back);
-    P[pi].hand.push(keep); return keep;
+    P[pi].hand.push(keep); P[pi].tb=(P[pi].tb||0)+1; return keep;
   }
-  const t=bank.pop(); P[pi].hand.push(t); return t;
+  const t=bank.pop(); P[pi].hand.push(t); P[pi].tb=(P[pi].tb||0)+1; return t;
 }
 function humanBuy(){
   if(done||busy||turn!==0||mode!=="play") return;
@@ -2113,7 +2122,7 @@ function botChoose(pi){
 function botTurn(pi){
   if(done||mode!=="play"||turn!==pi) return;
   let m=botChoose(pi), drew=0;
-  while(!m&&bank.length){ drawFor(pi); drew++; m=botChoose(pi); }
+  while(!m&&canBuy(pi)){ drawFor(pi); drew++; m=botChoose(pi); }
   if(drew) say(pi,`comprou ${drew}`);
   if(!m){ doPass(pi); return; }
   const t=P[pi].hand.splice(m.i,1)[0];
@@ -2216,6 +2225,14 @@ function showHandEnd(text,winner){
     box.classList.add("hidden"); peekUntil=0;
     if(won) levelWon(); else if(over) gameOver(); else newHand(false);
   };
+}
+function levelWon(){
+  const jk=jokers.filter(j=>j.e).map(j=>({n:j.n,v:j.e(coins)})).filter(x=>x.v>0);
+  const base=4, hw=handsWon, total=base+hw+jk.reduce((a,x)=>a+x.v,0);
+  summary={round,score:P[0].score,target:target(),base,hw,jk,total};
+  coins+=total; stats.best=Math.max(stats.best,round); stats.levels=(stats.levels||0)+1; save(); sfx.win();
+  if(round>=MAXR){ summary.final=true; mode="result"; render(); return; }
+  round++; mode="result"; render();
 }
 function gameOver(){
   cancelTurns(); summary={lost:true,round,score:P[0].score,target:target()}; mode="over";
