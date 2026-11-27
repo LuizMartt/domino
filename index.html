@@ -1387,7 +1387,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
     <div class="sgroup"><h3>Coringas</h3><ul>
       <li><b>Passivos</b> ficam sempre ligados: revelam pedras, contam o que saiu, dão pontos extras.</li>
       <li><b>Ativos</b> têm 1 uso por mão: toque no coringa na barra e em <b>Usar</b>. Eles brilham quando estão prontos.</li>
-      <li>Vencer um nível rende moedas para comprar coringas na loja (até 5).</li>
+      <li>Vencer um nível rende moedas para comprar coringas na loja (até 5).</li></ul></div>
       <li>Raridades: <b>comum</b>, <b>raro</b>, <b>épico</b>, <b>lendário</b> e <b>exótico</b>. Os exóticos são raríssimos e se quebram depois de usados.</li></ul></div>
     <div class="sgroup"><h3>Online</h3><ul>
       <li>Em <b>Online</b>, um jogador cria a sala e recebe um <b>código</b> de 5 letras. Ele é o anfitrião: a partida roda no aparelho dele.</li>
@@ -2067,12 +2067,8 @@ IDEAS.forEach(([id,r,n,d,f])=>{ const a=f.includes("a"), o=f.includes("o");
 // quantas vezes um coringa conta (a Duplicata copia o passivo logo abaixo dela)
 const cnt=id=>jokers.reduce((a,j,i)=>a+(j.id===id?1:0)+(j.id==="duplicata"&&jokers[i+1]&&jokers[i+1].id===id&&!jokers[i+1].act?1:0),0);
 const has=id=>cnt(id)>0;
-const JOKER_ONLINE=new Set(["purista","par","seis","gemeos","dupla","cinco","alta","cresc","rei","ultimo","ampulheta","moldura","cofrinho","juros","espelho","solitario","basico","primeira","zero","longa","vulcao"]);
-// coringas de cada jogador (no solo só o jogador 0 tem; online cada um tem os seus)
-function jkOf(pi){ if(!NET.on||(NET.role==="host"&&pi===0)) return pi===0?jokers.map(j=>j.id):[]; return (P[pi]&&P[pi].jk)||[]; }
-const hasP=(pi,id)=>jkOf(pi).includes(id);
-const sideOf=i=>NET.on&&NET.mode==="2x2"?i%2:i;          // no 2×2 os parceiros formam um lado
-function addPts(pi,v){ P.forEach((p,i)=>{ if(sideOf(i)===sideOf(pi)) p.score+=v; }); }
+// coringas que o modo online já trata (os 21 da versão original)
+const ONLINE_OK=new Set(["purista","par","seis","gemeos","dupla","cinco","alta","cresc","rei","ultimo","ampulheta","moldura","cofrinho","juros","espelho","solitario","basico","primeira","zero","longa","vulcao"]);
 const effJokers=()=>jokers.flatMap((j,i)=>j.id==="duplicata"?(jokers[i+1]&&!jokers[i+1].act?[jokers[i+1]]:[]):[j]);
 const slotsN=()=>SLOTS+(has("reforco")?1:0);
 const priceOf=j=>j.id===freeId?0:(has("promocao")&&bought===0?Math.ceil(PRICE[j.r]/2):PRICE[j.r]);
@@ -2081,6 +2077,11 @@ const curCh=()=>{ const ch=chs[round-1]||{}; return has("quebradesafio")?{n:(ch.
 const sides=()=>chain.length&&arms?Object.keys(arms).filter(k=>arms[k]&&arms[k].end!==null&&arms[k].end!==undefined):["C"];
 const SIDE_N={L:"esquerda",R:"direita",U:"cima",D:"baixo",C:"centro"};
 const handPipsOf=i=>i===0&&has("leves")?P[0].hand.reduce((a,t)=>a+(isDbl(t)?0:pips(t)),0):handPips(P[i].hand);
+// coringas de cada jogador (no solo só o jogador 0 tem; online cada um tem os seus)
+function jkOf(pi){ if(!NET.on||(NET.role==="host"&&pi===0)) return pi===0?jokers.map(j=>j.id):[]; return (P[pi]&&P[pi].jk)||[]; }
+const hasP=(pi,id)=>jkOf(pi).includes(id);
+const sideOf=i=>NET.on&&NET.mode==="2x2"?i%2:i;          // no 2×2 os parceiros formam um lado
+function addPts(pi,v){ P.forEach((p,i)=>{ if(sideOf(i)===sideOf(pi)) p.score+=v; }); }
 
 // ---------- desafios (por nível) ----------
 const CH=[
@@ -2243,7 +2244,7 @@ function newHand(first){
   P.forEach((p,i)=>{ for(let k=0;k<hs(i);k++) p.hand.push(deck.pop()); });
   bank=deck; hand=P[0].hand; sortHand();
   if(banNum!==null){ const cnt=n=>hand.filter(t=>t[0]===n||t[1]===n).length; const lo=Math.min(...[0,1,2,3,4,5,6].map(cnt)); const opts=[0,1,2,3,4,5,6].filter(n=>cnt(n)===lo); banNum=opts[Math.floor(Math.random()*opts.length)]; }
-  if(banNum!==null&&has("amuleto")){ const c=[0,0,0,0,0,0,0]; hand.forEach(t=>{ c[t[0]]++; if(t[1]!==t[0]) c[t[1]]++; }); const most=c.indexOf(Math.max(...c));
+  if(!NET.on&&banNum!==null&&has("amuleto")){ const c=[0,0,0,0,0,0,0]; hand.forEach(t=>{ c[t[0]]++; if(t[1]!==t[0]) c[t[1]]++; }); const most=c.indexOf(Math.max(...c));
     if(banNum===most){ const o=[0,1,2,3,4,5,6].filter(n=>n!==most); banNum=o[Math.floor(Math.random()*o.length)]; } }
   if(NET.on) netHandReset();
   else if(has("purista")) P.forEach((p,i)=>{ if(p.bot&&p.hand.length) p.reveal=p.hand[Math.floor(Math.random()*p.hand.length)]; });
@@ -2287,13 +2288,13 @@ const MAXBUY=2;   // compras por vez: depois de 2 sem jogada, passa
 const canBuy=pi=>bank.length>0&&!(pi===0&&curCh().nobuy&&!(has("remendo")&&!lvlUsed.remendo))&&!(pi>0&&silentTurns>0)&&!(P[pi]&&(P[pi].tb||0)>=MAXBUY);
 function drawFor(pi){
   if(!bank.length) return null;
-  if(pi===0&&!NET.on&&(wantNum!==null||has("ima"))&&bank.length){
+  if(!NET.on&&pi===0&&(wantNum!==null||has("ima"))&&bank.length){
     let k=-1;
     if(wantNum!==null){ k=bank.findIndex(t=>t[0]===wantNum||t[1]===wantNum); wantNum=null; }
     if(k<0&&has("ima")&&chain.length) k=bank.findIndex(t=>sides().some(s=>fits(t,s)));
     if(k>=0){ const t=bank.splice(k,1)[0]; P[0].hand.push(t); P[0].drew=(P[0].drew||0)+1; P[0].tb=(P[0].tb||0)+1; return t; }
   }
-  if(pi>0&&!NET.on&&has("fregues")) P[0].score+=2*cnt("fregues");
+  if(!NET.on&&pi>0&&has("fregues")) P[0].score+=2*cnt("fregues");
   if(hasP(pi,"seis")&&bank.length>=2){
     const a=bank.pop(), b=bank.pop();
     const ok=t=>chain.length===0||sides().some(s=>fits(t,s));
@@ -2325,11 +2326,8 @@ function humanPass(){
 function doPass(pi){
   if(chain.length) sides().forEach(s=>P[pi].lacks.add(arms[s].end));
   busy=true; P[pi].passed++; passStreak++;
-  if(NET.on){ if(hasP(pi,"moldura")) addPts(pi,3); }
-  else {
-  if(pi===0&&has("moldura")){ P[0].score+=3*cnt("moldura"); }
-  if(pi>0&&has("espera")){ P[0].score+=cnt("espera"); }
-  }
+  if(hasP(pi,"moldura")){ addPts(pi,3*(NET.on?1:cnt("moldura"))); }
+  if(!NET.on&&pi>0&&has("espera")){ P[0].score+=cnt("espera"); }
   say(pi,"passou"); sfx.uns();
   if(passStreak>=P.length){
     if(has("prorroga")&&!used._prorroga){ used._prorroga=true; passStreak=0; hand.push([-1,-1]); sortHand(); turn=0;
@@ -2389,7 +2387,7 @@ function playTile(pi,t,side,opts){
   flyFrom=null;
   if(!NET.on&&has("obras")&&!crossDone&&isDbl(t)) spawnCross(rec);
   flash=[];
-  if(pi===0&&isDbl(t)){ dblPlayed++; if(!NET.on&&has("carroca")) addJP(2*cnt("carroca"),"Carroça"); }
+  if(pi===0&&isDbl(t)){ dblPlayed++; if(!NET.on&&has("carroca")) addMe(2*cnt("carroca"),"Carroça"); }
   if(NET.on&&isDbl(t)) P[pi].dbl=(P[pi].dbl||0)+1;
   if(!NET.on) onPlayHooks(pi,t,side,rec);
   sfx.play(); buzz(pi===0?18:0);
@@ -2404,31 +2402,30 @@ function playTile(pi,t,side,opts){
   // batida
   if(!P[pi].hand.length){ endHand(pi,"bat",t,side); return; }
   if(ch.short&&chain.length>=ch.short){ endHand(null,"short"); return; }
-  if(pi===0&&!NET.on&&!doublesOnly&&isDbl(t)&&has("gemeas")){ doublesOnly=true; if(movesFor(0).length){ sched(()=>{ nextTurn(true); msg("Gêmeas: jogue outra dupla ou toque em Passar.","ok"); }, cfg.anim?420*SPD():20); return; } doublesOnly=false; }
+  if(!NET.on&&pi===0&&!doublesOnly&&isDbl(t)&&has("gemeas")){ doublesOnly=true; if(movesFor(0).length){ sched(()=>{ nextTurn(true); msg("Gêmeas: jogue outra dupla ou toque em Passar.","ok"); }, cfg.anim?420*SPD():20); return; } doublesOnly=false; }
   else if(pi===0) doublesOnly=false;
-  if(pi===0&&!NET.on&&extraPlay){ extraPlay=false; sched(()=>{ nextTurn(true); msg("Mão Dupla: jogue de novo!","ok"); }, cfg.anim?420*SPD():20); return; }
+  if(!NET.on&&pi===0&&extraPlay){ extraPlay=false; sched(()=>{ nextTurn(true); msg("Mão Dupla: jogue de novo!","ok"); }, cfg.anim?420*SPD():20); return; }
   sched(()=>nextTurn(), cfg.anim?Math.max(320,240*SPD()):20);
 }
-let flyFrom=null, dropFrom=null;
-function addJP(n,why){ if(!n) return; P[0].score+=n; flash.push(`${why} +${n}`); }   // pontos de coringa do jogador (solo)
+function addMe(n,why){ if(!n) return; P[0].score+=n; flash.push(`${why} +${n}`); }
 function onPlayHooks(pi,t,side,rec){
   const real=t[0]>=0, K=cnt;
   if(pi===0){
-    if(real&&(t[0]===0||t[1]===0)) addJP(3*K("zerinho"),"Zerinho");
-    if(real&&(t[0]===6||t[1]===6)) addJP(2*K("sena"),"Sena");
-    if(real&&pips(t)%2===1) addJP(K("impar"),"Ímpar");
-    if(chain.length===1) addJP(4*K("mestre"),"Saída de Mestre");
-    if(chain.length>1&&new Set(sides().map(s=>arms[s].end)).size===1) addJP(4*K("espelhado"),"Espelhado");
-    if(chain.length>1&&real&&arms[side]){ const open=arms[side].end, touch=t[0]===open?t[1]:t[0]; if(open===touch+1) addJP(3*K("escadinha"),"Escadinha"); }
-    if(rec.turn) addJP(2*K("esquina"),"Esquina");
+    if(real&&(t[0]===0||t[1]===0)) addMe(3*K("zerinho"),"Zerinho");
+    if(real&&(t[0]===6||t[1]===6)) addMe(2*K("sena"),"Sena");
+    if(real&&pips(t)%2===1) addMe(K("impar"),"Ímpar");
+    if(chain.length===1) addMe(4*K("mestre"),"Saída de Mestre");
+    if(chain.length>1&&new Set(sides().map(s=>arms[s].end)).size===1) addMe(4*K("espelhado"),"Espelhado");
+    if(chain.length>1&&real&&arms[side]){ const open=arms[side].end, touch=t[0]===open?t[1]:t[0]; if(open===touch+1) addMe(3*K("escadinha"),"Escadinha"); }
+    if(rec.turn) addMe(2*K("esquina"),"Esquina");
     if(isDbl(t)&&K("midas")){ coins+=K("midas"); flash.push(`Rei Midas +$${K("midas")}`); }
     if(chain.length>1&&arms[side]) arms[side].by=0;
     if(muralhaArmed&&chain.length>1){ muralhaArmed=false; lockEnd={side,turns:2}; flash.push("Muralha: ponta trancada"); }
   } else if(chain.length>1&&arms[side]){
-    if(arms[side].by===0) addJP(K("pedagio"),"Pedágio");
+    if(arms[side].by===0) addMe(K("pedagio"),"Pedágio");
     arms[side].by=pi;
   }
-  if(chain.length>1&&chain.length%5===0) addJP(2*K("regressiva"),"Contagem Regressiva");
+  if(chain.length>1&&chain.length%5===0) addMe(2*K("regressiva"),"Contagem Regressiva");
   if(flash.length) msg(flash.join(" · "),"ok");
 }
 // Mestre de Obras: a primeira dupla abre mais duas pontas, em cruz
@@ -2453,6 +2450,7 @@ function apagao(){
   P.forEach(p=>{ for(let k=0;k<7&&deck.length;k++) p.hand.push(deck.pop()); });
   bank=deck; chain=[]; plays=[]; arms=newArms(); crossDone=false; lockEnd=null; passStreak=0; sel=null; doublesOnly=false; sortHand();
 }
+let flyFrom=null, dropFrom=null;
 function humanPlay(i,side,dir){
   if(done||busy||turn!==0||mode!=="play") return false;
   const t=hand[i]; if(!t) return false;
@@ -2530,7 +2528,7 @@ function endHand(winner,how,lastT,lastSide){
     lossRow++;
     let c=0; if(how==="bat"){ c+=3*cnt("consolo"); c+=Math.floor(pts/2)*cnt("revanche"); }
     if(c){ P[0].score+=c; extra=` · Você ganhou +${c} (Consolo/Revanche).`; }
-    if(has("pacto")&&lossRow>=2) pactBreak=true;
+    if(has("pacto")&&lossRow>=2){ pactBreak=true; lives=0; }
   }
   if(handNo%3===0&&cnt("pemeia")){ coins+=cnt("pemeia"); extra+=` · Pé de Meia +$${cnt("pemeia")}.`; }
   if(winner!==null&&winner!==undefined){ P[winner].score+=pts; lastWin=winner; }
@@ -2543,21 +2541,30 @@ function endHand(winner,how,lastT,lastSide){
   showHandEnd(full,winner);
 }
 function showHandEnd(text,winner){
-  const T=target(), won=P[0].score>=T&&!pactBreak, over=!won&&(lives<=0||pactBreak);
+  const T=target(), won=P[0].score>=T, over=!won&&lives<=0;
   const box=$("handend"); box.classList.remove("hidden");
   const rows=P.map((p,i)=>`<div class="he-row${i===winner?" win":""}"><span>${p.name}</span><i>${handPips(p.hand)} na mão</i><b>${i===0?`${p.score} / ${T}`:p.score}</b></div>`).join("");
   const hearts=`<div class="he-lives">${Array.from({length:LIVES},(_,i)=>`<i class="${i<lives?"on":""}"></i>`).join("")}<span>${lives===1?"1 mão restante":lives+" mãos restantes"}</span></div>`;
   let btn, title;
   if(won){ title="Nível vencido!"; btn=`<button class="btn" id="henext">Continuar ▶</button>`; }
+  else if(over&&!NET.on&&has("fenix")){ title="A Fênix vai te salvar"; btn=`<button class="btn" id="henext">🔥 Renascer ▶</button>`; }
   else if(over){ title="Fim de jogo"; btn=`<button class="btn danger" id="henext">Voltar ao início</button>`; }
   else { title=winner===0?"Você venceu a mão!":winner===null||winner===undefined?"Mão empatada":P[winner].name+" venceu a mão"; btn=`<button class="btn" id="henext">Próxima mão ▶</button>`; }
   const lost=winner!==0&&winner!==null&&winner!==undefined;
-  box.innerHTML=`<h3>${title}</h3><p>${over?(pactBreak?`O Pacto cobrou: 2 mãos perdidas seguidas. A run recomeça do zero.`:`Suas mãos acabaram no nível ${round}. A run recomeça do zero.`)+(jokers.some(j=>j.id==="fenix")?" (A Fênix vai te salvar.)":""):text}</p>${!won?hearts:""}${lost&&!over?`<p class="he-lost">Você perdeu uma mão.</p>`:""}<div class="he-rows">${rows}</div>${btn}`;
+  box.innerHTML=`<h3>${title}</h3><p>${over?`Suas mãos acabaram no nível ${round}. A run recomeça do zero.`:text}</p>${!won?hearts:""}${lost&&!over?`<p class="he-lost">Você perdeu uma mão.</p>`:""}<div class="he-rows">${rows}</div>${btn}`;
   if(lost&&cfg.anim){ const lv=box.querySelector(".he-lives i:not(.on)"); }
   $("henext").onclick=()=>{
     box.classList.add("hidden"); peekUntil=0;
-    if(won) levelWon(); else if(over) gameOver(); else newHand(false);
+    if(won) levelWon();
+    else if(over){ const fx=!NET.on&&jokers.find(j=>j.id==="fenix");
+      if(fx){ jokers.splice(jokers.indexOf(fx),1); jSel=null; hidePop(); pactBreak=false; lossRow=0; startLevel(); msg("🔥 Fênix! Você renasceu: o nível recomeça do zero. A Fênix se quebrou.","ok"); }
+      else gameOver(); }
+    else newHand(false);
   };
+}
+function gameOver(){
+  cancelTurns(); summary={lost:true,round,score:P[0].score,target:target()}; mode="over"; pactBreak=false; lossRow=0;
+  save(); show(false);
 }
 function levelWon(){
   const jk=effJokers().filter(j=>j.e).map(j=>({n:j.n,v:j.e(coins)})).filter(x=>x.v>0);
@@ -2568,13 +2575,6 @@ function levelWon(){
   coins+=total; stats.best=Math.max(stats.best,round); stats.levels=(stats.levels||0)+1; save(); sfx.win();
   if(round>=MAXR){ summary.final=true; mode="result"; render(); return; }
   round++; mode="result"; render();
-}
-function gameOver(){
-  const fx=!NET.on&&jokers.find(j=>j.id==="fenix");
-  if(fx){ jokers.splice(jokers.indexOf(fx),1); jSel=null; hidePop(); pactBreak=false; lossRow=0; startLevel(); msg("🔥 Fênix! Você renasceu: o nível recomeça do zero. A Fênix se quebrou.","ok"); return; }
-  pactBreak=false; lossRow=0;
-  cancelTurns(); summary={lost:true,round,score:P[0].score,target:target()}; mode="over";
-  save(); show(false);
 }
 function runLost(who){
   const fx=jokers.find(j=>j.id==="fenix");
@@ -2864,7 +2864,7 @@ function shopPop(j,el,pinned){
   const ph=pop.offsetHeight; let x=r.left+r.width/2-pw/2; x=Math.max(8,Math.min(innerWidth-pw-8,x));
   let y=r.top-ph-10; if(y<8) y=r.bottom+10;
   pop.style.left=x+"px"; pop.style.top=y+"px";
-  const bb=$("buy"); if(bb&&pinned) bb.onclick=()=>{ const src=el.querySelector(".jt2"); const sr=src&&src.getBoundingClientRect(); coins-=p;jokers.push(j);bought++;if(j.id===freeId)freeId=null;offer=offer.filter(q=>q!==j);shopSel=null;hideShopPop();sfx.buy();buzz(15);render(); flyToSlot(j,sr,jokers.length-1); onBuy(j); };
+  const bb=$("buy"); if(bb&&pinned) bb.onclick=()=>{ const src=el.querySelector(".jt2"); const sr=src&&src.getBoundingClientRect(); coins-=p;jokers.push(j);bought++;if(j.id===freeId)freeId=null;offer=offer.filter(q=>q!==j);shopSel=null;hideShopPop();sfx.buy();buzz(15);render(); flyToSlot(j,sr,jokers.length-1); if(!NET.on) onBuy(j); };
 }
 document.addEventListener("click",()=>{ if(shopSel&&mode==="shop"){ shopSel=null; render(); } });
 window.addEventListener("resize",()=>{ if(shopSel&&mode==="shop") render(); });
@@ -2917,7 +2917,7 @@ function renderResult(){
 
 // ---------- run / loja ----------
 function pickOffer(){
-  const W={c:6,r:3,e:1.5,l:.7,x:.165}; const pool=JOKERS.filter(j=>!jokers.includes(j)&&!(NET.on&&!JOKER_ONLINE.has(j.id))); offer=[];
+  const W={c:6,r:3,e:1.5,l:.7,x:.165}; const pool=JOKERS.filter(j=>!jokers.includes(j)&&(!NET.on||ONLINE_OK.has(j.id))); offer=[];
   while(offer.length<(has("vitrine")?4:3)&&pool.length){
     let r=Math.random()*pool.reduce((a,j)=>a+W[j.r],0), k=0;
     for(;k<pool.length;k++){r-=W[pool[k].r]; if(r<0)break;}
@@ -3791,7 +3791,7 @@ function clientApply(s){
   if(!P.length) return;
   hand=P[0].hand; sortHand(); gameMode=P.length-1;
   handNo=num(s.hn); turn=num(s.turn); done=!!s.done; busy=!!s.busy; TW=num(s.TW)||12;
-  const A=s.arms||{}, arm=a=>({x:num(a&&a.x),y:num(a&&a.y),dir:num(a&&a.dir)||1,vd:num(a&&a.vd)||1,end:a&&a.end!==null&&a.end!==undefined?num(a.end):null});
+  const A=s.arms||{}, arm=a=>({hx:num(a&&a.hx),hy:num(a&&a.hy),dx:num(a&&a.dx),dy:num(a&&a.dy),vd:num(a&&a.vd)||1,px:a&&a.px!==undefined?num(a.px):undefined,end:a&&a.end!==null&&a.end!==undefined?num(a.end):null});
   arms={L:arm(A.L),R:arm(A.R)};
   let fresh=0;
   chain=(s.chain||[]).slice(0,30).map(r=>{ const rec={cells:(r.cells||[]).slice(0,2).map(T2),vals:T2(r.vals),o:r.o==="v"?"v":"h",t:T2(r.t),wild:!!r.wild};
