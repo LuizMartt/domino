@@ -886,6 +886,8 @@ body.no-anim .cell.crk,body.no-anim .pc.shaky{animation:none}
 .ghostend.gshape{pointer-events:none;animation:none!important;background:rgba(245,210,107,.1)!important}
 .ghostend.gshape.hover{background:rgba(245,210,107,.38)!important;transform:none;opacity:1}
 .ghostend.ghit{position:absolute;border:0!important;background:transparent!important;z-index:4;border-radius:6px}
+.ghostend.startcell{border-radius:0}
+.ghostend.startcell:hover{background:transparent!important}
 .ghostend.ghit:hover{background:rgba(245,210,107,.3)!important}
 .ghostend.hover{background:rgba(75,194,146,.55)!important;transform:scale(1.06)}
 .ghostend.nope{animation:bshake .32s ease-in-out}
@@ -2386,9 +2388,10 @@ const skillFor=(i)=>{ const ch=curCh(); let s=diff+Math.floor((round-1)/3)+(ch.s
 
 // ---------- mesa (corrente com duas pontas; cada ponta pode seguir reto ou virar) ----------
 let TW=12;                                          // largura da mesa em meias-pedras
-const C0=()=>[[TW/2-1,0],[TW/2,0]];
+let startAt=null;                                    // casa escolhida para a primeira pedra (null = centro)
+const C0=()=>startAt?[[startAt[0],startAt[1]],[startAt[0]+1,startAt[1]]]:[[TW/2-1,0],[TW/2,0]];
 // cada braço guarda a última casa ocupada (hx,hy), a direção atual (dx,dy) e o lado preferido para curvas (vd)
-function newArms(){ TW=(window.innerWidth||1000)<760?10:12; const c=TW/2; return {L:{hx:c-1,hy:0,dx:-1,dy:0,vd:-1,end:null},R:{hx:c,hy:0,dx:1,dy:0,vd:1,end:null}}; }
+function newArms(){ startAt=null; TW=(window.innerWidth||1000)<760?10:12; const c=TW/2; return {L:{hx:c-1,hy:0,dx:-1,dy:0,vd:-1,end:null},R:{hx:c,hy:0,dx:1,dy:0,vd:1,end:null}}; }
 function endsOf(){ if(!chain.length) return null; return {L:arms.L.end,R:arms.R.end}; }
 function fits(t,side){
   if(!chain.length) return true;
@@ -2419,7 +2422,7 @@ function crossOf(sp,A){
   if(inMesa(a[0],a[1])&&!res.every(c=>inMesa(c[0],c[1]))) return null;
   return {cells:[a],res,o:hor?"v":"h",dir:"s",dx:A.dx,dy:A.dy,first:true,cross:true};
 }
-const firstCross=()=>{ const c=TW/2; return {cells:[[c,0]],res:[[c,-1],[c,1]],o:"v",dir:"s",first:true,cross:true}; };
+const firstCross=()=>{ const c=startAt?startAt[0]:TW/2, y=startAt?Math.max(-TW/2+1,Math.min(TW/2-2,startAt[1])):0; return {cells:[[c,y]],res:[[c,y-1],[c,y+1]],o:"v",dir:"s",first:true,cross:true}; };
 const inMesa=(x,y)=>x>=0&&x<=TW-1&&y>=-TW/2&&y<=TW/2-1;
 // casas onde a próxima pedra pode ir numa ponta: reto e as duas curvas, sem sair da mesa nem bater em outra pedra
 function spotsFor(side){
@@ -2459,6 +2462,10 @@ function spotsFor(side){
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const k=(x+dx)+","+(y+dy); if(!seen.has(k)&&Math.abs(x+dx-TW/2)<=TW&&Math.abs(y+dy)<=TW){ seen.add(k); q.push([x+dx,y+dy]); } } }
     ok=[all[0]];
   }
+  // logo depois de uma dupla atravessada a fileira segue reta (virar ali deixa a pedra grudada do lado da dupla)
+  let lastHere=null; for(let i=plays.length-1;i>=0;i--){ if(plays[i].side===side){ lastHere=plays[i].rec; break; } }
+  if(!lastHere&&chain.length) lastHere=chain[0];
+  if(lastHere&&lastHere.cross&&!A.cross){ const st=ok.filter(sp=>sp.dir==="s"); if(st.length) return st; }
   // você escolhe para onde a fileira vai: seguir reto ou virar para um dos lados (os bots usam a primeira opção)
   return ok;
 }
@@ -2470,6 +2477,7 @@ function layTile(t,side,owner,opts){
   if(!chain.length){
     const rec={t:t.slice(),owner,cells:C0(),vals:[t[0],t[1]],o:"h",wild:t[0]<0};
     if(dblCross(t)){ const f=firstCross(); rec.cells=f.cells; rec.res=f.res; rec.o="v"; rec.cross=true; arms.L.hx=arms.R.hx=f.cells[0][0]; }
+    if(startAt){ const a=rec.cells[0], b=rec.cells[rec.cells.length-1]; arms.L.hx=a[0]; arms.L.hy=a[1]; arms.R.hx=b[0]; arms.R.hy=b[1]; }
     if(rec.wild){ rec.vals=[6,6]; }
     rec.lr=rec.vals.slice(); arms.L.end=rec.vals[0]; arms.R.end=rec.vals[1];
     chain.push(rec); plays.push({rec,side:"C",owner}); return rec;
@@ -3249,7 +3257,20 @@ function renderTable(){
     m.style.left=(g.ox+(c[0]+.5)*g.s)+"px"; m.style.top=(g.oy+(c[1]+.5)*g.s)+"px";
     m.style.setProperty("--rot",(Math.atan2(dy||0,dx||0)*180/Math.PI)+"deg"); m.innerHTML="<i></i>"; box.appendChild(m); });
   // fantasmas de onde jogar
-  if(!done&&turn===0&&mode==="play"&&sel!==null&&hand[sel]){
+  if(!done&&turn===0&&mode==="play"&&sel!==null&&hand[sel]&&!chain.length&&!NET.on){
+    // primeira pedra da mão: você escolhe em que lugar da mesa ela entra
+    const t=hand[sel], dbl=dblCross(t), prev=startAt;
+    const pv=mtEl({cells:C0(),o:"h",vals:[0,0]},g,"ghostend ok gshape"); pv.innerHTML="<b>+</b>"; box.appendChild(pv);
+    const place=(x,y)=>{ startAt=[x,y]; const sp=dbl?firstCross():{cells:C0(),o:"h"}; const nw=mtEl({cells:sp.cells,o:sp.o,vals:[0,0]},g,"ghostend ok gshape hover"); nw.innerHTML="<b>+</b>"; box.appendChild(nw); return nw; };
+    let cur=pv;
+    for(let y=-TW/2;y<=TW/2-1;y++) for(let x=0;x<=TW-1;x++){
+      const cx=Math.min(x,TW-2), h=document.createElement("div");
+      h.className="ghostend ghit ok startcell"; h.dataset.side="C"; h.dataset.dir="s"; h.dataset.cx=cx; h.dataset.cy=y;
+      h.style.left=(g.ox+x*g.s)+"px"; h.style.top=(g.oy+y*g.s)+"px"; h.style.width=h.style.height=g.s+"px";
+      h.onmouseenter=()=>{ cur=(()=>{ const n=place(cx,y); cur.remove(); return n; })(); startAt=prev; };
+      h.onclick=()=>{ startAt=[cx,y]; if(!humanPlay(sel,"R","s")) startAt=prev; };
+      box.appendChild(h); }
+  } else if(!done&&turn===0&&mode==="play"&&sel!==null&&hand[sel]){
     const t=hand[sel];
     sides().forEach(s=>{
       const ok=s==="C"||fits(t,s)||(t.hid&&!NET.on&&!(lockEnd&&lockEnd.side===s))||(ponteArmed&&!(lockEnd&&lockEnd.side===s));
@@ -3264,7 +3285,7 @@ function renderTable(){
         if(!many){ el.innerHTML=ok?"<b>+</b>":"<b>✕</b>"; el.onclick=play; box.appendChild(el); return; }
         // várias opções dividem a casa colada na ponta: o toque fica só na casa que é de cada uma
         el.innerHTML=""; box.appendChild(el);
-        const u=spot.first?spot.cells[1]:spot.cells[0], h=document.createElement("div");
+        const u=spot.cells.length===1?spot.cells[0]:spot.first?spot.cells[1]:spot.cells[0], h=document.createElement("div");
         h.className="ghostend ghit ok"; h.dataset.side=s; h.dataset.dir=dir; h.dataset.key=key;
         h.style.left=(g.ox+u[0]*g.s)+"px"; h.style.top=(g.oy+u[1]*g.s)+"px"; h.style.width=h.style.height=g.s+"px";
         h.innerHTML="<b>+</b>"; h.onclick=play;
@@ -3844,7 +3865,7 @@ function endDrag(drop){
   const dd=drag; if(!dd) return; cancelAnimationFrame(dd.raf); drag=null;
   const gEl=drop?dd.over:null;
   if(gEl){ dropFrom={x:dd.x,y:dd.y+dd.h*.3,rot:dd.ang||0,at:Date.now()}; }
-  if(gEl){ const s=gEl.dataset.side; dd.g.remove(); if(gEl.classList.contains("ok")){ if(humanPlay(sel,s==="C"?"R":s,gEl.dataset.dir)) return; } else rejectSide(s); render(); return; }
+  if(gEl){ const s=gEl.dataset.side; dd.g.remove(); if(gEl.dataset.cx!==undefined&&!chain.length) startAt=[+gEl.dataset.cx,+gEl.dataset.cy]; if(gEl.classList.contains("ok")){ if(humanPlay(sel,s==="C"?"R":s,gEl.dataset.dir)) return; } else rejectSide(s); render(); return; }
   dd.g.classList.add("back");
   dd.g.style.transform=`translate(${dd.home.left}px,${dd.home.top}px) rotate(0deg) scale(1)`; dd.g.style.opacity="0";
   setTimeout(()=>dd.g.remove(),220); render();
