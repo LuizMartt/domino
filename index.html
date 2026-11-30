@@ -1341,6 +1341,89 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .rdyppl i em{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--muted);white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis;font-weight:400}
 .rdyppl{padding-bottom:12px}
 @keyframes rdypop{from{transform:scale(.4)}}
+
+/* continuar run */
+#home.h2 .hbar #hcont{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:var(--green);color:#08241a;text-shadow:none;font-size:21px;padding:8px 18px;line-height:1.1}
+#home.h2 .hbar #hcont.hidden{display:none}
+#hcont small{font-size:12px;font-weight:500;opacity:.85;white-space:nowrap}
+@media (max-width:640px){ #home.h2 .hbar #hcont{grid-column:1/-1;order:-2;font-size:19px} }
+
+/* ===== contagem de pontos da mão ===== */
+.tally{background:rgba(0,0,0,.28);border-radius:10px;padding:8px 10px;margin:0 0 10px;cursor:pointer}
+.tl-list{display:flex;flex-direction:column;gap:3px;max-height:min(34vh,230px);overflow:auto}
+.tl-row{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px;padding:3px 6px;border-radius:6px;font-size:14px;opacity:0;transform:translateX(-14px);transition:opacity .18s,transform .22s cubic-bezier(.3,1.5,.5,1);text-align:left}
+.tl-row.on{opacity:1;transform:none;background:rgba(255,255,255,.07)}
+.tl-row.on:not(.base){animation:tlflash .5s ease-out}
+@keyframes tlflash{0%{background:rgba(245,178,68,.55)}100%{background:rgba(255,255,255,.07)}}
+.tl-ic{display:grid;place-items:center;font-size:16px;line-height:1}
+.tl-ic .jt2{filter:none}
+.tl-l small{display:block;font-size:10px;color:var(--muted);letter-spacing:.5px}
+.tl-row b{color:var(--blue);font-size:16px;font-variant-numeric:tabular-nums}
+.tl-row.kind b{color:var(--red)}
+.tl-row.coin b{color:var(--gold)}
+.tl-tot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px dashed rgba(255,255,255,.18);margin-top:6px;padding-top:6px}
+.tl-tot span{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.tl-tot b{font-size:34px;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums;display:inline-block}
+.tl-tot b.pump{animation:tlpump .25s ease-out}
+.tl-tot b.done{text-shadow:0 0 14px rgba(245,178,68,.8),0 2px 0 rgba(0,0,0,.4)}
+@keyframes tlpump{40%{transform:scale(1.22)}}
+@media (prefers-reduced-motion:reduce){.tl-row{transition:none}.tl-row.on,.tl-tot b.pump{animation:none}}
+
+/* ===== chefes ===== */
+.opp-seat.boss .seat-id{border-color:#ff4c40!important;box-shadow:0 0 0 2px #2a0d12,0 0 16px rgba(255,76,64,.65)!important;animation:bossglow 2.4s ease-in-out infinite}
+.opp-seat.boss .av{border-color:#f5b244!important;font-size:14px;position:relative}
+.opp-seat.boss .av::before{content:"♛";position:absolute;top:-13px;left:50%;transform:translateX(-50%);font-size:13px;color:#f5b244;text-shadow:0 1px 0 #000}
+.opp-seat.boss small{color:#ff8a7f!important;letter-spacing:1px}
+@keyframes bossglow{50%{box-shadow:0 0 0 2px #2a0d12,0 0 26px rgba(255,76,64,.9)}}
+#bossin{position:fixed;inset:0;z-index:190;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,rgba(90,10,18,.72),rgba(6,2,4,.9));animation:jaIn .35s ease-out}
+#bossin.out{animation:jaOut .3s ease-in forwards}
+.bi-card{width:min(360px,calc(100vw - 32px));background:linear-gradient(180deg,#2a0d12,#14060a);border:3px solid #ff4c40;border-radius:18px;box-shadow:0 0 0 3px #0e1619,0 0 50px rgba(255,76,64,.55),0 14px 0 rgba(0,0,0,.4);padding:18px 18px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;animation:biIn .7s cubic-bezier(.2,1.4,.4,1) backwards .1s}
+@keyframes biIn{from{transform:translateY(-40px) scale(.7);opacity:0}}
+.bi-tag{font-size:12px;letter-spacing:2.5px;color:#ff8a7f}
+.bi-face{position:relative;margin-top:22px;width:92px;height:92px;border-radius:22px;background:radial-gradient(circle at 40% 35%,#5a1820,#1a0508);border:3px solid #f5b244;display:grid;place-items:center;box-shadow:0 0 24px rgba(245,178,68,.35);animation:biThrob 1.6s ease-in-out infinite}
+@keyframes biThrob{50%{transform:scale(1.05)}}
+.bi-ic{font-size:46px;line-height:1}
+.bi-crown{position:absolute;top:-26px;font-size:30px;color:#f5b244;text-shadow:0 2px 0 #000}
+.bi-name{font-size:30px;color:#fff;line-height:1.05}
+.bi-fala{font-size:15px;color:#e9c9c4;font-style:italic;quotes:"“" "”"}
+.bi-rule{background:rgba(0,0,0,.35);border-radius:10px;padding:8px 12px;display:flex;flex-direction:column;gap:2px;width:100%}
+.bi-rule b{color:#ff4c40;font-size:18px}.bi-rule span{font-size:14px;color:#dfe6f5}
+.bi-goal{font-size:14px;color:var(--muted)}.bi-goal b{color:var(--gold);font-size:18px}
+.bi-card .btn{width:100%;background:var(--red);margin-top:4px;flex:none}
+@media (prefers-reduced-motion:reduce){#bossin,.bi-card,.bi-face,.opp-seat.boss .seat-id{animation:none}}
+
+/* ===== tutorial ===== */
+#coach{position:fixed;z-index:150;width:min(300px,calc(100vw - 16px));background:var(--cream);color:var(--ink);text-shadow:none;border:3px solid var(--gold);border-radius:12px;box-shadow:0 0 0 2px #0e1619,0 8px 0 rgba(0,0,0,.35),0 0 24px rgba(245,178,68,.45);padding:10px 12px 8px;animation:coIn .3s cubic-bezier(.3,1.5,.5,1)}
+@keyframes coIn{from{transform:scale(.85);opacity:0}}
+#coach p{margin:0 0 8px;font-size:15px;line-height:1.3}
+#coach .co-b{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#coach button{border:0;font:600 14px var(--font);cursor:pointer;border-radius:8px}
+#coach .co-ok{background:var(--blue);color:#fff;padding:7px 16px;border-bottom:3px solid rgba(0,0,0,.3)}
+#coach .co-skip{background:none;color:#8a8576;text-decoration:underline;padding:4px 2px}
+#coach .co-ar{position:absolute;bottom:-11px;width:16px;height:16px;margin-left:-8px;background:var(--cream);border-right:3px solid var(--gold);border-bottom:3px solid var(--gold);transform:rotate(45deg)}
+#coach.down .co-ar{bottom:auto;top:-11px;transform:rotate(225deg)}
+
+/* ===== conquistas e desafio do dia ===== */
+.swatches button.locked{opacity:.5;position:relative}
+.swatches button.locked i{filter:grayscale(.6) brightness(.7)}
+.swatches button.locked::after{content:"🔒";position:absolute;top:2px;right:4px;font-size:13px}
+.swatches button.nope{animation:shake .3s}
+small.lockmsg{display:block;font-size:12px;color:var(--gold);margin-top:6px}
+.achlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}
+.ach{display:flex;gap:8px;align-items:center;background:rgba(0,0,0,.25);border-radius:8px;padding:6px 8px;opacity:.6}
+.ach.on{opacity:1;background:rgba(75,194,146,.16)}
+.ach>span{font-size:16px;width:20px;text-align:center}.ach.on>span{color:var(--green)}
+.ach b{display:block;font-size:14px}.ach small{font-size:12px;color:var(--muted)}
+.achtoast{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:210;display:flex;gap:10px;align-items:center;background:var(--cream);color:var(--ink);text-shadow:none;border:3px solid var(--gold);border-radius:12px;box-shadow:0 0 0 2px #0e1619,0 6px 0 rgba(0,0,0,.35),0 0 22px rgba(245,178,68,.6);padding:8px 14px;animation:achIn .45s cubic-bezier(.3,1.6,.5,1)}
+.achtoast.out{animation:jaOut .4s ease-in forwards}
+@keyframes achIn{from{transform:translate(-50%,-30px);opacity:0}}
+.achtoast>span{font-size:26px}.achtoast small{display:block;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#9a5b2a}
+.achtoast b{display:block;font-size:17px}.achtoast em{font-style:normal;font-size:13px;color:#4a4a44}
+.daily{margin-top:14px;background:linear-gradient(180deg,rgba(245,178,68,.16),rgba(245,178,68,.06));border:2px solid rgba(245,178,68,.5);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px}
+.dl-h{display:flex;gap:10px;align-items:center;text-align:left}.dl-h>span{font-size:26px}
+.dl-h b{display:block;font-size:17px;color:var(--gold)}.dl-h small{font-size:13px;color:var(--muted)}
+.dl-r{margin:0;font-size:14px}.dl-r b{color:var(--gold)}
+.dl-b{display:flex;gap:8px}.dl-b .btn{flex:1;font-size:17px;padding:10px;background:var(--orange)}.dl-b .btn.alt{background:var(--purple)}
 </style>
 </head>
 <body>
@@ -1353,7 +1436,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
   <section id="home" class="h2">
     <div class="vortex" aria-hidden="true"><canvas id="swirl" width="160" height="90"></canvas></div>
     <div class="floaters" id="floaters" aria-hidden="true"></div>
-    <div class="hv">v0.6</div>
+    <div class="hv" id="hver">v0.7</div>
     <div class="hlogo">
       <small id="gsub"></small>
       <div class="lstage">
@@ -1363,6 +1446,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
       </div>
     </div>
     <div class="hbar">
+      <button class="btn hidden" id="hcont"><span id="contbtn">⟳ Continuar</span><small id="continfo"></small></button>
       <button class="btn" id="howbtn">Como jogar</button>
       <button class="btn" id="start">▶ Jogar</button>
       <button class="btn" id="onbtn">👥 Online</button>
@@ -1388,6 +1472,7 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <div class="diffinfo" id="diffinfo"></div>
       <p class="setnote">8 níveis · 3 mãos por nível · chefes nos níveis 3, 6 e 8</p>
       <button class="btn" id="setupgo">▶ Começar</button>
+      <div class="daily" id="daily"></div>
     </div>
   </section>
   <section id="online" class="hidden">
@@ -1460,24 +1545,27 @@ input,textarea{-webkit-user-select:text;user-select:text}
       <div class="srow"><span>Velocidade dos bots<small>quanto tempo eles "pensam" antes de jogar</small></span><div class="seg" data-k="speed"><button data-v="l">Lenta</button><button data-v="n">Normal</button><button data-v="r">Rápida</button></div></div>
       <div class="srow"><span>Ordem da mão<small>como suas pedras ficam arrumadas</small></span><div class="seg" data-k="sortDir"><button data-v="asc">1 → 6</button><button data-v="desc">6 → 1</button></div></div>
       <div class="srow"><span>Apagar pedras sem jogada<small>deixa mais escuras as pedras que não encaixam agora</small></span><button class="sw" data-k="dim" role="switch" aria-checked="true"></button></div>
+      <div class="srow"><span>Dicas do tutorial<small>balões que explicam o jogo na primeira run</small></span><button class="sw" data-k="tut" role="switch" aria-checked="true"></button></div>
+      <div class="srow"><span>Rever as dicas<small>mostra de novo todos os balões do tutorial</small></span><button class="skinbtn" id="tutreset">Rever</button></div>
       <div class="srow"><span>Confirmar ao sair<small>pede um segundo toque em Menu no meio da partida</small></span><button class="sw" data-k="confirmExit" role="switch" aria-checked="true"></button></div>
     </div>
     <div class="sgroup"><h3>Visual</h3>
       <div class="srow"><span>Skin das pedras<small id="skinname">Números</small></span><button class="skinbtn" id="skinbtn"><span id="skinprev"></span>Escolher</button></div>
       <div class="srow col"><span>Cor do tabuleiro</span><div class="swatches" data-k="mesa">
-        <button data-v="azul"><i style="--a:#c9d5ee;--b:#7a90c4"></i>Azul</button><button data-v="verde"><i style="--a:#b9e0c4;--b:#3f8f63"></i>Feltro</button><button data-v="madeira"><i style="--a:#e8c896;--b:#a8703e"></i>Madeira</button><button data-v="noite"><i style="--a:#3d4870;--b:#232a45"></i>Noite</button></div></div>
+        <button data-v="azul"><i style="--a:#c9d5ee;--b:#7a90c4"></i>Azul</button><button data-v="verde"><i style="--a:#b9e0c4;--b:#3f8f63"></i>Feltro</button><button data-v="madeira"><i style="--a:#e8c896;--b:#a8703e"></i>Madeira</button><button data-v="noite"><i style="--a:#3d4870;--b:#232a45"></i>Noite</button><button data-v="ceu"><i style="--a:#d6ecff;--b:#6aa9de"></i>Céu</button><button data-v="vinho"><i style="--a:#ecc1c1;--b:#8c2f3a"></i>Vinho</button><button data-v="neon"><i style="--a:#5b2b9e;--b:#2b1452"></i>Neon</button><button data-v="ouro"><i style="--a:#f5e3a1;--b:#b8862a"></i>Ouro</button></div></div>
       <div class="srow col"><span>Costas das pedras dos bots</span><div class="swatches" data-k="costas">
-        <button data-v="marinho"><i style="--a:#3a4776;--b:#1b2244"></i>Marinho</button><button data-v="vinho"><i style="--a:#b0362a;--b:#6d1a12"></i>Vinho</button><button data-v="grafite"><i style="--a:#3b3c42;--b:#111216"></i>Grafite</button></div></div>
+        <button data-v="marinho"><i style="--a:#3a4776;--b:#1b2244"></i>Marinho</button><button data-v="vinho"><i style="--a:#b0362a;--b:#6d1a12"></i>Vinho</button><button data-v="grafite"><i style="--a:#3b3c42;--b:#111216"></i>Grafite</button><button data-v="ouro"><i style="--a:#f5c84c;--b:#9a6a10"></i>Ouro</button><button data-v="esmeralda"><i style="--a:#2fbf7f;--b:#0f5a3a"></i>Esmeralda</button><button data-v="aurora"><i style="--a:#8a5cff;--b:#ff4fd8"></i>Aurora</button><button data-v="carbono"><i style="--a:#4a4f58;--b:#0b0c0f"></i>Carbono</button></div></div>
       <div class="srow"><span>Tamanho da interface</span><div class="seg" id="seg-size"><button data-v="s">A-</button><button data-v="m">A</button><button data-v="l">A+</button></div></div>
       <div class="srow"><span>Animações</span><button class="sw" id="sw-anim" role="switch" aria-checked="true"></button></div>
       <div class="srow"><span>Efeito de TV antiga<small>linhas de tela de tubo</small></span><button class="sw" id="sw-crt" role="switch" aria-checked="true"></button></div>
       <div class="srow"><span>Tela cheia<small id="fsnote">esconde a barra do navegador</small></span><button class="skinbtn" id="fsbtn">Entrar</button></div>
     </div>
+    <div class="sgroup"><h3>Conquistas</h3><div class="achlist" id="achlist"></div></div>
     <div class="sgroup"><h3>Estatísticas</h3>
       <div class="statgrid" id="statgrid"></div>
       <button class="btn danger" id="reset">Apagar progresso e recordes</button>
     </div>
-    <div class="sgroup"><h3>Sobre</h3><p>Protótipo com título provisório. Dominó contra bots com coringas, loja e desafios.</p><p>Versão 0.6</p><span id="sstats" hidden></span></div>
+    <div class="sgroup"><h3>Sobre</h3><p>Protótipo com título provisório. Dominó contra bots com coringas, loja e desafios.</p><p>Versão 0.7</p><span id="sstats" hidden></span></div>
   </section>
   <div id="game" class="hidden">
   <button class="mini" id="menu">← Menu</button>
@@ -1661,7 +1749,7 @@ const EMB={
 };
 const IDEAS=[
  // ---- comuns ----
- ["zerinho","c","Zerinho","+3 pontos sempre que você joga uma pedra com branco (0)","","stone",0,"zero","#9fe8ff","dust"],
+ ["zerinho","c","Zerinho","+2 pontos sempre que você joga uma pedra com branco (0)","","stone",0,"zero","#9fe8ff","dust"],
  ["sena","c","Sena","+2 pontos sempre que você joga uma pedra com 6","","bone",6,"die6","#ff5a4a","spark"],
  ["impar","c","Ímpar","+1 ponto por pedra de soma ímpar que você joga","","sapphire",3,"die3","#ffd24a","spark"],
  ["mestre","c","Saída de Mestre","+4 pontos quando é você quem faz a primeira jogada da mão","","bronze",1,"door","#7fffb0","spark"],
@@ -1711,8 +1799,8 @@ const IDEAS=[
  ["presti","e","Prestidigitador","Você vê o banco inteiro e troca uma pedra sua por uma dele","a","amethyst",3,"tophat","#ff4a7a","spark"],
  ["muralha","e","Muralha","A ponta que você abriu fica trancada para o próximo oponente","a","stone",4,"wall","#ff8a2a","dust"],
  ["metamorfose","e","Metamorfose","No fim de cada nível, vira outro coringa épico aleatório","","amethyst",2,"butterfly","#7fe6ff","spark"],
- ["bis","e","Bis","O bônus de batida especial (bucha, lá e lô, cruzada) vale em dobro","","sapphire",2,"stars2","#ffd24a","spark"],
- ["mare","e","Maré","Nas mãos de número par, +15 pontos ao vencer. Nas ímpares, nada","","ice",2,"wave","#7fdcff","snow"],
+ ["bis","e","Bis","O bônus de batida especial (bucha, lá e lô, cruzada) vale o triplo, e a batida comum ganha +5","","sapphire",2,"stars2","#ffd24a","spark"],
+ ["mare","e","Maré","Nas mãos de número par, +20 pontos ao vencer. Nas ímpares, nada","","ice",2,"wave","#7fdcff","snow"],
  ["ima","e","Ímã","Ao comprar do banco, sempre vem uma pedra que encaixa, se houver alguma","","ruby",1,"magnet","#e8eef4","spark"],
  ["tesouro","e","Tesouro","Ao vencer o nível, um coringa raro aparece de graça na loja","","gold",5,"chest","#ff4a5a","coin"],
  ["plateia","e","Plateia","Ao vencer a mão, +2 pontos para cada coringa que você tem","","rose",5,"crowd","#ffd24a","spark"],
@@ -1721,7 +1809,7 @@ const IDEAS=[
  ["duplicata","l","Duplicata","Copia o efeito do coringa passivo logo abaixo dele na barra","","crystal",2,"copy","#7fe6ff","spark"],
  ["midas","l","Rei Midas","Cada dupla que você joga dá +$1","","gold",6,"hand","#fff3b0","coin"],
  ["relogioparado","l","Relógio Parado","Desfaz todas as jogadas dos oponentes desde a sua última vez","a","onyx",3,"brokenclock","#ffcf3a","dust"],
- ["obras","l","Mestre de Obras","A primeira dupla da mão abre 4 pontas, em cruz","","bronze",4,"cross4","#ffb02e","dust"],
+ ["obras","l","Mestre de Obras","A primeira dupla da mão abre 4 pontas, em cruz, e vale +10 pontos","","bronze",4,"cross4","#ffb02e","dust"],
  ["quebradesafio","l","Quebra-Desafio","Anula o desafio do nível, inclusive o dos chefes","","iron",0,"brokenchain","#ff5a4a","ember"],
  ["vidente","l","Vidente","Você sempre vê qual é a próxima pedra do banco","","amethyst",1,"orb","#c9a2ff","wisp"],
  ["impeto","l","Ímpeto","Mãos vencidas seguidas multiplicam os pontos (1×, 1,5×, 2×, 3×). Volta a 1× quando você perde","","storm",3,"chevrons","#fff36a","spark"],
@@ -1880,9 +1968,11 @@ const jcard=(j,pr)=>`<span class="ic">${j.i}</span><div class="tx"><span class="
 const sell=j=>Math.floor(PRICE[j.r]/2)+(j.id==="cofrebarro"?(j.st||0):0);
 const _rendHook=()=>requestAnimationFrame(placeRail);
 const $ = id => document.getElementById(id);
+// versão do jogo: o online só deixa jogar junto quem está na mesma (mude a cada atualização que mexe nas regras ou no online)
+const GAME_VER="0.7", GAME_BUILD="0.7-2026-11-30";
 const GAME_TITLE = "DOMINÓ", GAME_SUB = "protótipo · título provisório";
 let reduce=false; try{reduce=matchMedia("(prefers-reduced-motion: reduce)").matches}catch(e){}
-let cfg={sfx:true,vol:70,vib:true,anim:!reduce,crt:true,size:"m",skin:"numeros"}, stats={best:0,runs:0};
+let cfg={sfx:true,vol:70,vib:true,anim:!reduce,crt:true,size:"m",skin:"numeros",tut:true,tutSeen:[]}, stats={best:0,runs:0};
 try{Object.assign(cfg,JSON.parse(localStorage.getItem("dom_cfg")||"{}"));Object.assign(stats,JSON.parse(localStorage.getItem("dom_stats")||"{}"));}catch(e){}
 const save=()=>{try{localStorage.setItem("dom_cfg",JSON.stringify(cfg));localStorage.setItem("dom_stats",JSON.stringify(stats));}catch(e){}};
 let AC=null;
@@ -1938,6 +2028,7 @@ function closePick(){ $("pickmodal").classList.add("hidden"); const f=pickCb; pi
 const numItems=()=>[0,1,2,3,4,5,6].map(n=>({html:`<b class="pkn">${n}</b>`,val:n}));
 function closeSkins(){ $("skinmodal").classList.add("hidden"); }
 function renderHome(){
+  try{ updateContinue(); }catch(e){}
   const t=`Melhor nível: ${stats.best}/8 · Runs: ${stats.runs}`;
   $("homestats").textContent=t; $("sstats").textContent=t;
 }
@@ -2101,7 +2192,7 @@ const JOKERS = [
   {id:"longa",i:"",r:"e",n:"Ponte",d:"ATIVO (1× por mão): a próxima pedra pode entrar numa ponta que não combina",act:1},
   {id:"maodupla",i:"",r:"e",n:"Mão Dupla",d:"ATIVO (1× por mão): depois da sua próxima jogada, você joga de novo",act:1},
   // ---- lendários ----
-  {id:"rei",i:"",r:"l",n:"Rei da Batida",d:"Batidas especiais (bucha, lá e lô, cruzada) valem +20 pontos"},
+  {id:"rei",i:"",r:"l",n:"Rei da Batida",d:"Batidas especiais (bucha, lá e lô, cruzada) valem +30 pontos, e a batida comum +10"},
   {id:"cetro",i:"",r:"l",n:"Cetro",d:"Os pontos de cada mão que você vence valem 1,5×"},
   {id:"basico",i:"",r:"l",n:"Pedra Coringa",d:"ATIVO (1× por mão): ganha uma pedra ★ que encaixa em qualquer ponta",act:1},
   {id:"vulcao",i:"",r:"l",n:"Erupção",d:"ATIVO (1× por mão): todos os oponentes perdem a próxima vez",act:1},
@@ -2146,6 +2237,10 @@ const BOSS=[
   {n:"Mesa Curta",d:"A mão acaba com 12 pedras na mesa: vence quem tiver menos pontos na mão",short:12,boss:true}
 ];
 const BOSS_ROUNDS=[3,6,8];
+// cada chefe tem um rosto: o bot do assento 1 vira o chefe do nível
+const BOSS_FACE={"Mesa Travada":{n:"Dona Tranca",i:"🔒",fala:"Aqui ninguém sai sem a minha chave."},
+  "O Contador":{n:"O Contador",i:"🧮",fala:"Já contei todas as pedras. Inclusive as suas."},
+  "Mesa Curta":{n:"Zé Pressa",i:"⏱",fala:"Doze pedras e acabou. Não tenho o dia todo."}};
 function buildChallenges(){
   const normal=shuffle(CH.slice()), boss=shuffle(BOSS.slice()), out=[];
   for(let r=1;r<=MAXR;r++) out.push(BOSS_ROUNDS.includes(r)?boss.shift():normal[(r-1)%normal.length]);
@@ -2170,7 +2265,7 @@ let tick=0;
 const SPD=()=>({l:1.7,n:1,r:.45})[cfg.speed]||1;
 // enquanto o aviso de coringa está na tela, as jogadas agendadas esperam
 let alertUntil=0;
-function sched(fn,ms){ const k=++tick; const run=()=>{ if(k!==tick) return; const w=alertUntil-Date.now(); if(w>0) setTimeout(run,w+120); else fn(); }; setTimeout(run,ms); }
+function sched(fn,ms){ const k=++tick; const run=()=>{ if(k!==tick) return; const w=alertUntil-Date.now(); if(w>0) setTimeout(run,Math.min(w+120,250)); else fn(); }; setTimeout(run,ms); }
 function cancelTurns(){ tick++; }
 const target=(r=round)=>{ if(NET.on) return NET.target; const ch=r===round?curCh():(chs[r-1]||{}); const base=gameMode===1?50+10*(r-1):100+20*(r-1); return Math.round(base*(ch.tmul||1)/5)*5; };
 const pips=t=>t[0]<0?0:t[0]+t[1];
@@ -2298,11 +2393,30 @@ function startLevel(){
   P.push({name:"Você",bot:false,hand:[],score:0,passed:0,lacks:new Set(),skip:0});
   for(let k=1;k<=gameMode;k++) P.push({name:names[k-1],bot:true,hand:[],score:0,passed:0,lacks:new Set(),skip:0,skill:0});
   P.forEach((p,i)=>{ if(p.bot) p.skill=skillFor(i); });
+  { const ch=curCh(), f=ch.boss&&BOSS_FACE[ch.n]; if(f&&P[1]){ P[1].name=f.n; P[1].boss=true; } }
   handNo=0; streak=0; handsWon=0; lastWin=-1; lives=LIVES; lvlUsed={};
   newHand(true);
+  saveRun("level");
+  if(curCh().boss&&!NET.on) bossIntro();
+  if(jokers.some(j=>j.r==="l"||j.r==="x")) unlock("lenda");
+}
+// ---------- entrada do chefe: o jogo espera até você encarar ----------
+function bossIntro(){
+  const ch=curCh(), f=BOSS_FACE[ch.n]||{n:"Chefe",i:"♛",fala:""};
+  const old=$("bossin"); if(old) old.remove();
+  const el=document.createElement("div"); el.id="bossin";
+  el.innerHTML=`<div class="bi-card" role="dialog" aria-label="Nível chefe"><span class="bi-tag">⚠ NÍVEL CHEFE · ${round}/${MAXR}</span>`+
+    `<div class="bi-face"><span class="bi-crown">♛</span><span class="bi-ic">${f.i}</span></div><b class="bi-name">${f.n}</b><q class="bi-fala">${f.fala}</q>`+
+    `<div class="bi-rule"><b>${ch.n}</b><span>${ch.d}</span></div><span class="bi-goal">Meta: <b>${fmt(target())}</b> pontos</span>`+
+    `<button class="btn" id="bigo">Encarar ▶</button></div>`;
+  document.body.appendChild(el);
+  alertUntil=Date.now()+600000;
+  tone(55,1.1,0,"sawtooth",.18); tone(58,1.1,0,"square",.1); tone(110,.25,.45,"square",.12); tone(104,.6,.7,"sawtooth",.12); buzz([60,40,120]);
+  const go=()=>{ if(!el.isConnected) return; alertUntil=0; el.classList.add("out"); setTimeout(()=>el.remove(),300); };
+  $("bigo").onclick=go;
 }
 function newHand(first){
-  handNo++; done=false; busy=false; chain=[]; arms=newArms(); sel=null; ponteArmed=false; used={}; dblPlayed=0; passStreak=0; lockEnd=null; peekUntil=0;
+  handNo++; handLog=[]; lastBreak=null; done=false; busy=false; chain=[]; arms=newArms(); sel=null; ponteArmed=false; used={}; dblPlayed=0; passStreak=0; lockEnd=null; peekUntil=0;
   plays=[]; crossDone=false; doublesOnly=false; wantNum=null; silentTurns=0; muralhaArmed=false; invertHand=false;
   const ch=curCh();
   banNum=ch.ban?Math.floor(Math.random()*7):null;
@@ -2347,6 +2461,8 @@ function nextTurn(stay){
 }
 function humanTurnStart(){
   const mv=movesFor(0);
+  setTimeout(()=>{ if(mode!=="play"||turn!==0||done) return; coach("meta"); if(jokers.length) coach("coringas");
+    if(!chain.length) coach("sair"); else if(mv.length) coach("mao"); else if(canBuy(0)) coach("comprar"); },350);
   if(mv.length){ msg(chain.length?"Sua vez: toque numa pedra e depois na ponta da mesa.":"Sua vez de sair: toque numa pedra e depois no centro da mesa."); }
   else if(canBuy(0)) msg("Nenhuma pedra encaixa: compre do banco.","bad");
   else msg(bank.length&&(P[0].tb||0)>=MAXBUY?"Você já comprou 2 pedras nesta vez: passe a vez.":bank.length?"Nenhuma pedra encaixa e neste nível você não compra: passe a vez.":"Nenhuma pedra encaixa e o banco está vazio: passe a vez.","bad");
@@ -2453,7 +2569,7 @@ function playTile(pi,t,side,opts){
   const rec=layTile(t,side,pi,opts); rec.fresh=true;
   if(pi===0){ rec.from=flyFrom; } else { const st=document.querySelectorAll("#seats .opp-seat .seat-hand")[pi-1]; if(st){ const r=st.getBoundingClientRect(); rec.from={x:r.left+r.width/2,y:r.top+r.height/2,rot:pi===1?-25:pi===3?25:0}; } }
   flyFrom=null;
-  if(!NET.on&&has("obras")&&!crossDone&&isDbl(t)) spawnCross(rec);
+  if(!NET.on&&has("obras")&&!crossDone&&isDbl(t)){ spawnCross(rec); if(pi===0) addMe(10*cnt("obras"),"Mestre de Obras"); }
   flash=[];
   if(pi===0&&isDbl(t)){ dblPlayed++; if(!NET.on&&has("carroca")) addMe(2*cnt("carroca"),"Carroça"); }
   if(NET.on&&isDbl(t)) P[pi].dbl=(P[pi].dbl||0)+1;
@@ -2475,11 +2591,12 @@ function playTile(pi,t,side,opts){
   if(!NET.on&&pi===0&&extraPlay){ extraPlay=false; sched(()=>{ nextTurn(true); msg("Mão Dupla: jogue de novo!","ok"); }, cfg.anim?420*SPD():20); return; }
   sched(()=>nextTurn(), cfg.anim?Math.max(320,240*SPD()):20);
 }
-function addMe(n,why){ if(!n) return; P[0].score+=n; flash.push(`${why} +${n}`); }
+let handLog=[], lastBreak=null;   // contagem de pontos do fim da mão
+function addMe(n,why){ if(!n) return; P[0].score+=n; flash.push(`${why} +${n}`); handLog.push({t:why,v:n}); }
 function onPlayHooks(pi,t,side,rec){
   const real=t[0]>=0, K=cnt;
   if(pi===0){
-    if(real&&(t[0]===0||t[1]===0)) addMe(3*K("zerinho"),"Zerinho");
+    if(real&&(t[0]===0||t[1]===0)) addMe(2*K("zerinho"),"Zerinho");
     if(real&&(t[0]===6||t[1]===6)) addMe(2*K("sena"),"Sena");
     if(real&&pips(t)%2===1) addMe(K("impar"),"Ímpar");
     if(chain.length===1) addMe(4*K("mestre"),"Saída de Mestre");
@@ -2540,25 +2657,27 @@ function humanPlay(i,side,dir){
 function endHand(winner,how,lastT,lastSide){
   if(NET.on) return netEndHand(winner,how,lastT);
   done=true; busy=true; cancelTurns();
-  let txt="", pts=0, bonus=[], label="";
+  let txt="", pts=0, bonus=[], label="", base0=0;
   if(how==="lock"||how==="short"){
     const sums=P.map((p,i)=>handPipsOf(i)); const min=invertHand?Math.max(...sums):Math.min(...sums);
     let cands=P.map((_,i)=>i).filter(i=>sums[i]===min);
     if(!invertHand&&has("ampulheta")&&sums[0]<=min+5) cands=[0];
     if(cands.length===1){ winner=cands[0]; pts=sums.reduce((a,s,i)=>i===winner?a:a+s,0); }
+    base0=pts;
     label=how==="lock"?"Mesa trancada":"Mesa cheia";
     txt=winner===undefined||winner===null?`${label}: empate, ninguém pontua.`:`${label}: ${P[winner].name} tinha menos pontos na mão (${sums[winner]}).`;
   } else {
-    pts=P.reduce((a,p,i)=>i===winner?a:a+handPipsOf(i),0);
+    pts=P.reduce((a,p,i)=>i===winner?a:a+handPipsOf(i),0); base0=pts;
     // tipo de batida
     const ev=sides().map(s=>arms[s].end);
     const both=chain.length>1&&lastT&&lastT[0]>=0&&(ev.every(x=>x===ev[0])||(winner===0&&has("setebelo")&&ev.length===2&&ev[0]+ev[1]===7));
     const d=isDbl(lastT||[0,1]);
     let kind="Batida", b=0;
     if(d&&both){kind="Cruzada";b=20;} else if(both){kind="Lá e lô";b=10;} else if(d){kind="Batida de bucha";b=5;}
-    if(b&&winner===0&&has("bis")) b*=1+cnt("bis");
+    if(b&&winner===0&&has("bis")) b*=1+2*cnt("bis");
     if(b){ pts+=b; bonus.push(`${kind} +${b}`); }
-    if(winner===0&&b&&has("rei")){ pts+=20*cnt("rei"); bonus.push(`Rei da Batida +${20*cnt("rei")}`); }
+    if(!b&&winner===0&&has("bis")){ pts+=5*cnt("bis"); bonus.push(`Bis +${5*cnt("bis")}`); }
+    if(winner===0&&has("rei")){ const v=(b?30:10)*cnt("rei"); pts+=v; bonus.push(`Rei da Batida +${v}`); }
     label=kind; txt=`${P[winner].name} bateu! ${kind}.`;
   }
   if(winner===0){
@@ -2577,7 +2696,7 @@ function endHand(winner,how,lastT,lastSide){
     if((chs[round-1]||{}).boss) add("despertador",10,"Despertador");
     if(how==="bat"&&chain.length>=15) add("mesacheia",6,"Mesa Cheia");
     add("arquiteto",chain.filter(r=>r.turn).length,"Arquiteto");
-    if(handNo%2===0) add("mare",15,"Maré");
+    if(handNo%2===0) add("mare",20,"Maré");
     add("plateia",2*jokers.length,"Plateia");
     if(K("sanguessuga")){ let who=-1; P.forEach((p,i)=>{ if(i&&(who<0||p.score>P[who].score)) who=i; });
       if(who>0){ const x=Math.min(5*K("sanguessuga"),P[who].score); if(x){ P[who].score-=x; pts+=x; bonus.push(`Sanguessuga +${x}`); } } }
@@ -2599,6 +2718,8 @@ function endHand(winner,how,lastT,lastSide){
     if(has("pacto")&&lossRow>=2){ pactBreak=true; lives=0; }
   }
   if(handNo%3===0&&cnt("pemeia")){ coins+=cnt("pemeia"); extra+=` · Pé de Meia +$${cnt("pemeia")}.`; }
+  if(winner===0){ if(how==="bat") unlock("batida"); if(label==="Cruzada") unlock("cruzada"); if(pts>=100) unlock("cem"); }
+  if(winner===0) lastBreak={txt,how,base:base0,bonus:bonus.slice(),during:handLog.slice(),total:pts,before:P[0].score};
   if(winner!==null&&winner!==undefined){ P[winner].score+=pts; lastWin=winner; }
   if(winner===0){ stats.bestHand=Math.max(stats.bestHand||0,pts); save(); }
   peekUntil=Date.now()+99999999; // revela as mãos no fim
@@ -2607,6 +2728,8 @@ function endHand(winner,how,lastT,lastSide){
   const full=txt+(winner!==null&&winner!==undefined?` +${pts} pontos`+(bonus.length?` (${bonus.join(", ")})`:""):"")+extra+(pactBreak?" O Pacto cobrou: 2 mãos perdidas seguidas.":"");
   msg(full,winner===0?"ok":"bad");
   showHandEnd(full,winner);
+  { const T=target(), won=P[0].score>=T, over=!won&&lives<=0;
+    if(over&&!has("fenix")) clearRun(); else saveRun("handend",{he:{text:full,winner:winner??null}}); }
 }
 function showHandEnd(text,winner){
   const T=target(), won=P[0].score>=T, over=!won&&lives<=0;
@@ -2619,8 +2742,11 @@ function showHandEnd(text,winner){
   else if(over){ title="Fim de jogo"; btn=`<button class="btn danger" id="henext">Voltar ao início</button>`; }
   else { title=winner===0?"Você venceu a mão!":winner===null||winner===undefined?"Mão empatada":P[winner].name+" venceu a mão"; btn=`<button class="btn" id="henext">Próxima mão ▶</button>`; }
   const lost=winner!==0&&winner!==null&&winner!==undefined;
-  box.innerHTML=`<h3>${title}</h3><p>${over?`Suas mãos acabaram no nível ${round}. A run recomeça do zero.`:text}</p>${!won?hearts:""}${lost&&!over?`<p class="he-lost">Você perdeu uma mão.</p>`:""}<div class="he-rows">${rows}</div>${btn}`;
+  const tal=winner===0&&lastBreak&&!NET.on&&!over;
+  const ptxt=tal?text.replace(/ \+\d+ pontos( \([^)]*\))?/,""):text;
+  box.innerHTML=`<h3>${title}</h3><p>${over?`Suas mãos acabaram no nível ${round}. A run recomeça do zero.`:ptxt}</p>${tal?`<div class="tally" id="tally"></div>`:""}${!won?hearts:""}${lost&&!over?`<p class="he-lost">Você perdeu uma mão.</p>`:""}<div class="he-rows">${rows}</div>${btn}`;
   if(lost&&cfg.anim){ const lv=box.querySelector(".he-lives i:not(.on)"); }
+  if(tal){ runTally(box,lastBreak); setTimeout(()=>coach("bater"),2600); }
   $("henext").onclick=()=>{
     box.classList.add("hidden"); peekUntil=0;
     if(won) levelWon();
@@ -2630,8 +2756,199 @@ function showHandEnd(text,winner){
     else newHand(false);
   };
 }
+
+
+// ---------- tutorial: balões de dica na primeira run, cada um na hora certa ----------
+const TUT={
+  loja:{sel:".shelf",down:true,t:"Esta é a loja. Toque num coringa para ver o que ele faz e compre um para começar. Depois toque em Começar."},
+  meta:{sel:".tk-goal,.ticket,#target",t:"Esta é a meta do nível: some esses pontos para passar. Você tem 3 mãos de vida, e cada mão perdida gasta uma."},
+  coringas:{sel:"#jokers",t:"Seus coringas ficam aqui. Toque para ver o que fazem. Os ATIVOS você usa na sua vez."},
+  sair:{sel:"#hand",t:"Você começa! Toque em qualquer pedra e depois no + que aparece no centro da mesa."},
+  mao:{sel:"#hand",t:"Sua mão. Toque numa pedra que tenha o mesmo número de uma ponta da mesa. As setinhas mostram as pontas."},
+  ponta:{sel:".ghostend.ok",t:"O + mostra onde a pedra entra. Toque nele para jogar."},
+  comprar:{sel:"#dbtn",t:"Nenhuma pedra serve? Compre do banco (até 2 por vez). Se mesmo assim não der, passe a vez."},
+  bater:{sel:"#tally,#handend",t:"Quem bate (fica sem pedras) ganha os pontos das pedras que sobraram na mão dos outros. Cada coringa soma o seu."}
+};
+let coachQ=[], coachCur=null, coachT=0;
+function coach(id){
+  if(!cfg.tut||NET.on||!TUT[id]) return; cfg.tutSeen=cfg.tutSeen||[];
+  if(cfg.tutSeen.includes(id)||coachQ.includes(id)||coachCur===id) return;
+  coachQ.push(id); setTimeout(coachNext,60);
+}
+const coachAnchor=id=>[...document.querySelectorAll(TUT[id].sel)].find(e=>{ const r=e.getBoundingClientRect(); return r.width>0&&r.height>0&&!e.closest(".hidden"); });
+function coachDone(seen){
+  const b=$("coach"); if(b) b.remove(); clearInterval(coachT);
+  if(coachCur&&seen){ cfg.tutSeen.push(coachCur); save(); }
+  coachCur=null; setTimeout(coachNext,250);
+}
+function coachNext(){
+  if(coachCur||!coachQ.length||!cfg.tut) return;
+  const id=coachQ.shift(), a=coachAnchor(id); if(!a){ return coachNext(); }
+  coachCur=id;
+  const b=document.createElement("div"); b.id="coach"; b.setAttribute("role","note");
+  b.innerHTML=`<p>${TUT[id].t}</p><div class="co-b"><button class="co-skip" type="button">Pular dicas</button><button class="co-ok" type="button">Entendi</button></div><i class="co-ar"></i>`;
+  document.body.appendChild(b);
+  b.querySelector(".co-ok").onclick=e=>{ e.stopPropagation(); coachDone(true); };
+  b.querySelector(".co-skip").onclick=e=>{ e.stopPropagation(); cfg.tut=false; save(); coachQ=[]; coachDone(false); try{ applyCfg(); }catch(_){} };
+  const place=()=>{
+    const el=coachAnchor(id); if(!el){ coachDone(id==="ponta"||id==="sair"||id==="mao"); return; }
+    const r=el.getBoundingClientRect(), W=b.offsetWidth, H=b.offsetHeight, vw=innerWidth, vh=innerHeight;
+    const fitsDown=r.bottom+14+H<vh-8, up=TUT[id].down&&fitsDown?false:r.top-H-14>8, top=up?r.top-H-14:Math.min(vh-H-8,r.bottom+14);
+    const cx=Math.max(8+W/2,Math.min(vw-8-W/2,r.left+r.width/2));
+    b.style.left=(cx-W/2)+"px"; b.style.top=Math.max(8,top)+"px"; b.classList.toggle("down",!up);
+    b.querySelector(".co-ar").style.left=Math.max(14,Math.min(W-14,r.left+r.width/2-(cx-W/2)))+"px";
+  };
+  place(); coachT=setInterval(place,300);
+}
+
+// ---------- conquistas: cada uma libera um visual novo (os de antes continuam livres) ----------
+const ACH=[
+  {id:"batida",n:"Primeira batida",d:"Vença uma mão batendo",k:"mesa",v:"ceu",l:"Tabuleiro Céu"},
+  {id:"cruzada",n:"Cruzada!",d:"Bata com uma Cruzada",k:"costas",v:"ouro",l:"Costas Ouro"},
+  {id:"cem",n:"Mão de 100",d:"Faça 100 pontos numa só mão",k:"costas",v:"carbono",l:"Costas Carbono"},
+  {id:"lenda",n:"Colecionador",d:"Tenha um coringa lendário ou exótico",k:"mesa",v:"neon",l:"Tabuleiro Neon"},
+  {id:"chefe1",n:"Primeiro chefe",d:"Vença o nível 3",k:"mesa",v:"vinho",l:"Tabuleiro Vinho"},
+  {id:"chefe2",n:"Segundo chefe",d:"Vença o nível 6",k:"costas",v:"esmeralda",l:"Costas Esmeralda"},
+  {id:"run",n:"Mestre do dominó",d:"Vença os 8 níveis",k:"mesa",v:"ouro",l:"Tabuleiro Ouro"},
+  {id:"diario",n:"Todo dia",d:"Termine um desafio do dia",k:"costas",v:"aurora",l:"Costas Aurora"}
+];
+const achHas=id=>(stats.ach||[]).includes(id);
+const lockOf=(k,v)=>ACH.find(a=>a.k===k&&a.v===v&&!achHas(a.id));
+function unlock(id){
+  if(NET.on||achHas(id)) return; const a=ACH.find(x=>x.id===id); if(!a) return;
+  stats.ach=(stats.ach||[]).concat(id); save(); try{ applyCfg(); }catch(e){}
+  const t=document.createElement("div"); t.className="achtoast";
+  t.innerHTML=`<span>🔓</span><div><small>Conquista</small><b>${a.n}</b><em>Desbloqueou: ${a.l}</em></div>`;
+  document.body.appendChild(t); tone(784,.1); tone(1047,.1,.1); tone(1319,.22,.2);
+  setTimeout(()=>{ t.classList.add("out"); setTimeout(()=>t.remove(),400); },3600);
+}
+function renderAch(){
+  const el=$("achlist"); if(!el) return;
+  el.innerHTML=ACH.map(a=>`<div class="ach${achHas(a.id)?" on":""}"><span>${achHas(a.id)?"✓":"🔒"}</span><div><b>${a.n}</b><small>${a.d} · ${a.l}</small></div></div>`).join("");
+}
+// ---------- desafio do dia: pedras, loja e desafios sorteados pela data (iguais para todo mundo) ----------
+const hash32=str=>{ let h=2166136261>>>0; for(let i=0;i<str.length;i++){ h^=str.charCodeAt(i); h=Math.imul(h,16777619); } return h>>>0; };
+const rngFor=str=>{ let a=hash32(str); return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; };
+const todayKey=()=>{ const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
+const keyBR=k=>{ const [y,m,d]=k.split("-"); return `${d}/${m}`; };
+// as funções que sorteiam passam a usar a sorte do dia quando o desafio está ligado
+function seeded(name,ctx){ const orig=window[name]; if(typeof orig!=="function") return;
+  window[name]=function(...a){ if(!DAILY.on) return orig.apply(this,a); const o=Math.random; Math.random=rngFor(DAILY.key+"|"+ctx()); try{ return orig.apply(this,a); } finally{ Math.random=o; } }; }
+seeded("newHand",()=>"mao|"+round+"|"+(handNo+1));
+seeded("pickOffer",()=>"loja|"+round+"|"+rerolls);
+seeded("buildChallenges",()=>"desafios");
+seeded("startLevel",()=>"nivel|"+round);
+function dailyStart(key,resume){
+  DAILY.on=true; DAILY.key=key||todayKey();
+  if(resume) return;
+  clearRun(); gameMode=1; diff=1; NET.on=false; show(true); newRun();
+}
+function dailyEnd(reached,won){
+  if(!DAILY.on) return; const k=DAILY.key; DAILY.on=false;
+  stats.daily=stats.daily||{}; const old=stats.daily[k]||{r:0};
+  if(reached>old.r||won) stats.daily[k]={r:reached,won:!!won};
+  save(); unlock("diario");
+}
+function renderDaily(){
+  const el=$("daily"); if(!el) return; const k=todayKey(), r=(stats.daily||{})[k];
+  el.innerHTML=`<div class="dl-h"><span>📅</span><div><b>Desafio do dia · ${keyBR(k)}</b><small>Mesmas pedras, loja e desafios para todo mundo hoje. 1×1, bots médios.</small></div></div>`+
+    (r?`<p class="dl-r">Seu melhor hoje: <b>${r.won?"venceu os 8 níveis 🏆":"nível "+r.r+"/8"}</b></p>`:"")+
+    `<div class="dl-b"><button class="btn" id="dailygo">Jogar o desafio</button>${r?`<button class="btn alt" id="dailyshare">Copiar resultado</button>`:""}</div>`;
+  $("dailygo").onclick=()=>dailyStart(k,false);
+  const sh=$("dailyshare"); if(sh) sh.onclick=()=>{ const t=`Dominó · desafio de ${keyBR(k)}: ${r.won?"venci os 8 níveis 🏆":"cheguei no nível "+r.r+"/8"} 🁢`;
+    try{ navigator.clipboard.writeText(t).then(()=>{ sh.textContent="Copiado ✓"; },()=>{ sh.textContent=t; }); }catch(e){ sh.textContent=t; } };
+}
+// ---------- run salva: fechar a aba não perde a run ----------
+// Pontos de salvamento: loja aberta, começo de nível e fim de cada mão. Voltando no meio de uma mão, ela recomeça com pedras novas.
+const RUN_KEY="dom_run";
+const DAILY={on:false,key:null};
+function saveRun(phase,extra){
+  if(NET.on||!P.length&&phase!=="shop") return;
+  try{
+    const st={}; jokers.forEach(j=>{ if(j.st) st[j.id]=j.st; });
+    const d={v:1,phase,at:Date.now(),round,gameMode,diff,coins,loan,treasure,freeId,lossRow,pactBreak,possessNext,firstShop,
+      chs:chs.map(c=>c.n),jokers:jokers.map(j=>j.id),st,lives,handNo,streak,handsWon,lastWin,lvlUsed,daily:DAILY.on?DAILY.key:null,
+      P:P.map(p=>({name:p.name,bot:!!p.bot,skill:p.skill||0,score:p.score||0,boss:!!p.boss})),
+      offer:offer.map(j=>j.id),rerolls,bought,title:($("shoptitle")||{}).textContent||"",...(extra||{})};
+    localStorage.setItem(RUN_KEY,JSON.stringify(d));
+  }catch(e){}
+  try{ updateContinue(); }catch(e){}
+}
+const clearRun=()=>{ try{ localStorage.removeItem(RUN_KEY); }catch(e){} try{ updateContinue(); }catch(e){} };
+function savedRun(){ try{ const d=JSON.parse(localStorage.getItem(RUN_KEY)||"null"); return d&&d.v===1&&Array.isArray(d.P)?d:null; }catch(e){ return null; } }
+function updateContinue(){
+  const d=savedRun(), box=$("hcont"); if(!box) return;
+  box.classList.toggle("hidden",!d);
+  if(d) $("continfo").textContent=`${d.gameMode===3?"1×3":"1×1"} · nível ${d.round}/8 · $${d.coins} · ${d.jokers.length} coringa${d.jokers.length===1?"":"s"}${d.daily?" · desafio do dia":""}`;
+}
+function loadRun(){
+  const d=savedRun(); if(!d) return false;
+  const all=CH.concat(BOSS), J=id=>JOKERS.find(j=>j.id===id);
+  cancelTurns(); NET.on=false;
+  if(d.daily&&typeof dailyStart==="function") dailyStart(d.daily,true); else DAILY.on=false;
+  round=d.round; gameMode=d.gameMode; diff=d.diff; coins=d.coins; loan=!!d.loan; treasure=!!d.treasure; freeId=d.freeId||null;
+  lossRow=d.lossRow||0; pactBreak=!!d.pactBreak; possessNext=!!d.possessNext; firstShop=!!d.firstShop;
+  chs=d.chs.map(n=>all.find(c=>c.n===n)).filter(Boolean); if(chs.length<MAXR) chs=buildChallenges();
+  JOKERS.forEach(j=>{ delete j.st; });
+  jokers=d.jokers.map(J).filter(Boolean); jokers.forEach(j=>{ if(d.st&&d.st[j.id]) j.st=d.st[j.id]; });
+  jSel=null; show(true);
+  if(d.phase==="shop"){
+    openShop(d.title||"Loja");
+    const of=(d.offer||[]).map(J).filter(Boolean); if(of.length) offer=of;
+    rerolls=d.rerolls||0; bought=d.bought||0; freeId=d.freeId||null; render();
+    return true;
+  }
+  // nível em andamento: monta os jogadores e começa a próxima mão (ou a mesma, se ela não tinha terminado)
+  mode="play"; P=d.P.map(x=>({name:x.name,bot:x.bot,hand:[],score:x.score,passed:0,lacks:new Set(),skip:0,skill:x.skill,boss:!!x.boss}));
+  lives=d.lives; streak=d.streak||0; handsWon=d.handsWon||0; lastWin=d.lastWin??-1; lvlUsed=d.lvlUsed||{};
+  if(d.phase==="handend"&&d.he){
+    handNo=d.handNo; chain=[]; arms=newArms(); plays=[]; done=true; busy=true; bank=[]; P.forEach(p=>p.hand=[]); hand=P[0].hand; render();
+    showHandEnd(d.he.text,d.he.winner); return true;
+  }
+  handNo=Math.max(0,(d.handNo||1)-1); newHand(handNo===0);
+  msg("Run recuperada: a mão recomeçou com pedras novas.","ok");
+  return true;
+}
+
+// ---------- contagem de pontos da mão (estilo Balatro): cada fonte de pontos acende e o total sobe ----------
+function tallyItems(B){
+  const out=[], mine=jokers;
+  const jk=l=>mine.find(j=>l===j.n||l.startsWith(j.n+" ")||l.startsWith(j.n+" ×"))||JOKERS.find(j=>l===j.n);
+  B.during.forEach(x=>{ const j=jk(x.t); out.push({l:x.t,v:x.v,j,sub:"durante a mão"}); });
+  out.push({l:B.how==="bat"?"Pedras na mão dos adversários":"Pedras dos adversários (mesa trancada)",v:B.base,base:true});
+  B.bonus.forEach(b=>{ const m=/^(.*?)\s*\+(\$?)(\d+)$/.exec(b); if(!m) return; const j=jk(m[1]); out.push({l:m[1],v:+m[3],coin:!!m[2],j,kind:!j}); });
+  return out;
+}
+function runTally(box,B){
+  const el=box.querySelector("#tally"); if(!el) return;
+  const items=tallyItems(B), pts=items.filter(x=>!x.coin), sum=pts.reduce((a,x)=>a+x.v,0);
+  const meRow=box.querySelector(".he-row b"), T=target(), endScore=P[0].score, startScore=endScore-sum;
+  el.innerHTML=`<div class="tl-list">${items.map((x,k)=>`<div class="tl-row${x.coin?" coin":""}${x.kind?" kind":""}${x.base?" base":""}" data-k="${k}">`+
+      `<span class="tl-ic">${x.j?jtile(x.j,16):x.coin?"🪙":x.base?"🁢":"★"}</span><span class="tl-l">${x.l}${x.sub?`<small>${x.sub}</small>`:""}</span><b>${x.coin?"+$"+x.v:"+"+x.v}</b></div>`).join("")}</div>`+
+    `<div class="tl-tot"><span>Pontos nesta mão</span><b id="tltot">+0</b></div>`;
+  const tot=el.querySelector("#tltot"), rows=[...el.querySelectorAll(".tl-row")];
+  let cur=0, k=0, alive=true, tmr=null;
+  const setTot=v=>{ tot.textContent="+"+Math.round(v); if(meRow) meRow.textContent=`${Math.round(startScore+v)} / ${T}`; };
+  const finish=()=>{ if(!alive) return; alive=false; clearTimeout(tmr); rows.forEach(r=>r.classList.add("on")); cur=sum; setTot(sum); tot.classList.add("done"); };
+  if(!cfg.anim||!items.length){ finish(); return; }
+  setTot(0);
+  const step=Math.max(170,Math.min(430,2400/items.length));
+  const next=()=>{ if(!alive) return; if(box.classList.contains("hidden")||!el.isConnected){ alive=false; return; }
+    if(k>=items.length){ setTot(sum); tot.classList.add("done"); tone(1047,.22,0,"square",.1); tone(1568,.3,.08,"square",.08); alive=false; return; }
+    const x=items[k], r=rows[k]; r.classList.add("on"); k++;
+    { const L=r.parentElement; if(L&&r.offsetTop+r.offsetHeight>L.scrollTop+L.clientHeight) L.scrollTop=r.offsetTop+r.offsetHeight-L.clientHeight; }
+    tone(440*Math.pow(1.0595,Math.min(k*2,24)),.07,0,"square",.09);
+    if(x.j){ const ix=jokers.indexOf(x.j); if(ix>=0) restartFx(document.querySelector(`#jokers .rs[data-j="${ix}"]`),"trig"); }
+    if(!x.coin){ const a=cur, b=cur+x.v, t0=performance.now(), d=step*.8; cur=b;
+      const an=t=>{ if(tot.classList.contains("done")) return; const q=Math.min(1,(t-t0)/d); setTot(a+(b-a)*q); if(q<1) requestAnimationFrame(an); }; requestAnimationFrame(an);
+      tot.classList.remove("pump"); void tot.offsetWidth; tot.classList.add("pump"); }
+    tmr=setTimeout(next,step);
+  };
+  el.onclick=finish; box.addEventListener("click",e=>{ if(e.target.id!=="henext") finish(); },{once:true});
+  tmr=setTimeout(next,350);
+}
 function gameOver(){
-  cancelTurns(); summary={lost:true,round,score:P[0].score,target:target()}; mode="over"; pactBreak=false; lossRow=0;
+  cancelTurns(); summary={lost:true,round,score:P[0].score,target:target()}; mode="over"; pactBreak=false; lossRow=0; clearRun(); dailyEnd(round,false);
   save(); show(false);
 }
 function levelWon(){
@@ -2641,7 +2958,8 @@ function levelWon(){
   jokers.forEach((j,i)=>{ if(j.id==="metamorfose"){ const pool=JOKERS.filter(x=>x.r==="e"&&x.id!=="metamorfose"&&!jokers.includes(x)); if(pool.length){ const nj=pool[Math.floor(Math.random()*pool.length)]; jokers[i]=nj; jk.push({n:`Metamorfose virou ${nj.n}`,v:0}); } } });
   summary={round,score:P[0].score,target:target(),base,hw,jk,total};
   coins+=total; stats.best=Math.max(stats.best,round); stats.levels=(stats.levels||0)+1; save(); sfx.win();
-  if(round>=MAXR){ summary.final=true; mode="result"; render(); return; }
+  if(round===3) unlock("chefe1"); if(round===6) unlock("chefe2");
+  if(round>=MAXR){ summary.final=true; mode="result"; clearRun(); unlock("run"); dailyEnd(MAXR,true); render(); return; }
   round++; mode="result"; render();
 }
 function runLost(who){
@@ -2868,10 +3186,10 @@ function renderSeats(){
   const pos=gameMode===1?["t"]:["l","t","r"];
   P.forEach((p,i)=>{ if(i===0) return;
     const ally=NET.on&&NET.mode==="2x2"&&i===2;
-    const d=document.createElement("div"); d.className=`seat opp-seat pos-${pos[i-1]}${turn===i&&!done?" turn":""}${ally?" ally":""}`;
+    const d=document.createElement("div"); d.className=`seat opp-seat pos-${pos[i-1]}${turn===i&&!done?" turn":""}${ally?" ally":""}${p.boss?" boss":""}`;
     const tk=talk[i]&&talk[i].until>Date.now()?`<span class="bubble">${talk[i].t}</span>`:"";
     const lacks=has("gemeos")&&p.lacks.size?`<span class="lacks">sem: ${[...p.lacks].sort().join(" ")}</span>`:"";
-    d.innerHTML=`<div class="seat-id"><span class="av" style="--c:${AV_COL[(i-1)%3]}">${p.name[0]}</span><span class="nm"><b>${p.name}</b><small>${NET.on?(ally?"parceiro":p.bot?"bot":"online"):SKILL_N[p.skill]} · ${p.score} pts${!NET.on&&has("calc")&&mode==="play"?` · mão ${handPipsOf(i)}`:""}</small>${lacks}</span><span class="cnt">${p.hand.length}</span></div><div class="seat-hand">${backsHTML(p,i)}</div>${tk}${p.skip?`<span class="skipb">⏭ ${p.skip}</span>`:""}`;
+    d.innerHTML=`<div class="seat-id"><span class="av" style="--c:${p.boss?"#2a0d12":AV_COL[(i-1)%3]}">${p.boss?(BOSS_FACE[curCh().n]||{}).i||"♛":p.name[0]}</span><span class="nm"><b>${p.name}</b><small>${NET.on?(ally?"parceiro":p.bot?"bot":"online"):p.boss?"CHEFE":SKILL_N[p.skill]} · ${p.score} pts${!NET.on&&has("calc")&&mode==="play"?` · mão ${handPipsOf(i)}`:""}</small>${lacks}</span><span class="cnt">${p.hand.length}</span></div><div class="seat-hand">${backsHTML(p,i)}</div>${tk}${p.skip?`<span class="skipb">⏭ ${p.skip}</span>`:""}`;
     wrap.appendChild(d);
   });
 }
@@ -3029,6 +3347,9 @@ function openShop(title){
   mode="shop"; rerolls=0; bought=0; shopSel=null; freeId=null; pickOffer(); dealShop=true;
   if(treasure){ treasure=false; const pool=JOKERS.filter(x=>x.r==="r"&&!jokers.includes(x)&&!offer.includes(x)); if(pool.length){ const g=pool[Math.floor(Math.random()*pool.length)]; offer.unshift(g); freeId=g.id; } }
   $("shoptitle").textContent=title; msg(""); render();
+  saveRun("shop");
+  if(firstShop) setTimeout(()=>coach("loja"),500);
+  if(jokers.some(j=>j.r==="l"||j.r==="x")) unlock("lenda");
 }
 $("skip").onclick=()=>{ if(NET.on){ netShopReady(); return; } firstShop=false; startLevel(); };
 $("reroll").onclick=()=>{const rc=rerollCost();if(coins<rc)return;coins-=rc;rerolls++;freeId=null;shopSel=null;pickOffer();dealShop=true;sfx.sel();render();};
@@ -3039,6 +3360,7 @@ $("play").onclick=()=>openSetup();
 // ---------- toque / arrastar na mão ----------
 function selectTile(i){
   if(mode!=="play") return;
+  setTimeout(()=>{ if(sel!==null&&turn===0) coach("ponta"); },120);
   const k=sel===i; tapIdx=i; tapAct=k?"un":"pop"; (k?sfx.uns:sfx.sel)(); buzz(8);
   sel=k?null:i;
   if(sel!==null&&turn===0&&!done){
@@ -3123,11 +3445,11 @@ function openSetup(){
   screen("setup");
   document.querySelectorAll("#seg-mode button").forEach(b=>b.classList.toggle("on",+b.dataset.v===(cfg.gmode||1)));
   document.querySelectorAll("#seg-diff button").forEach(b=>b.classList.toggle("on",+b.dataset.v===(cfg.diff??1)));
-  renderDiffInfo(cfg.diff??1);
+  renderDiffInfo(cfg.diff??1); renderDaily();
 }
 document.querySelectorAll("#seg-mode button").forEach(b=>b.onclick=()=>{ cfg.gmode=+b.dataset.v; save(); openSetup(); sfx.sel(); });
 document.querySelectorAll("#seg-diff button").forEach(b=>b.onclick=()=>{ cfg.diff=+b.dataset.v; save(); openSetup(); sfx.sel(); });
-$("setupgo").onclick=()=>{ gameMode=cfg.gmode||1; diff=cfg.diff??1; show(true); newRun(); };
+$("setupgo").onclick=()=>{ DAILY.on=false; gameMode=cfg.gmode||1; diff=cfg.diff??1; show(true); newRun(); };
 $("setupback").onclick=()=>screen("home");
 
 // ---------- encaixe na tela ----------
@@ -3177,6 +3499,8 @@ function screen(n){
 }
 function show(g){ if(!g) cancelTurns(); if(!g&&NET.role) netLeave(); screen(g?"game":"home"); }
 $("start").onclick=()=>openSetup();
+$("tutreset").onclick=()=>{ cfg.tut=true; cfg.tutSeen=[]; save(); try{ applyCfg(); }catch(e){} sfx.sel(); $("tutreset").textContent="Pronto ✓"; setTimeout(()=>$("tutreset").textContent="Rever",1500); };
+$("hcont").onclick=()=>{ if(!loadRun()){ clearRun(); msg("Não deu para recuperar a run.","bad"); } };
 let exitArm=0;
 function askExit(){
   if(cfg.confirmExit!==false&&mode==="play"&&!done&&P.length&&!$("game").classList.contains("hidden")){
@@ -3187,7 +3511,7 @@ function askExit(){
 $("menu").onclick=askExit;
 $("menu2").onclick=askExit;
 $("howbtn").onclick=()=>screen("howto");
-$("setbtn").onclick=()=>screen("settings");
+$("setbtn").onclick=()=>{ screen("settings"); try{ applyCfg(); }catch(e){} };
 $("howback").onclick=()=>screen("home");
 $("setback").onclick=()=>screen("home");
 for(const [k,id] of [["sfx","sw-sfx"],["vib","sw-vib"],["anim","sw-anim"],["crt","sw-crt"]]){
@@ -3219,8 +3543,10 @@ $("infobtn").onclick=()=>{
 const CFG_DEF={music:true,speed:"n",sortDir:"asc",dim:true,confirmExit:true,mesa:"azul",costas:"marinho"};
 for(const k in CFG_DEF) if(cfg[k]===undefined) cfg[k]=CFG_DEF[k];
 if(!cfg.musV2){ cfg.music=true; cfg.musV2=1; save(); }
-const MESAS={azul:["#c9d5ee","#7a90c4"],verde:["#b9e0c4","#3f8f63"],madeira:["#e8c896","#a8703e"],noite:["#3d4870","#232a45"]};
-const COSTAS={marinho:["#3a4776","#1b2244"],vinho:["#b0362a","#6d1a12"],grafite:["#3b3c42","#111216"]};
+const MESAS={azul:["#c9d5ee","#7a90c4"],verde:["#b9e0c4","#3f8f63"],madeira:["#e8c896","#a8703e"],noite:["#3d4870","#232a45"],
+  ceu:["#d6ecff","#6aa9de"],vinho:["#ecc1c1","#8c2f3a"],neon:["#5b2b9e","#2b1452"],ouro:["#f5e3a1","#b8862a"]};
+const COSTAS={marinho:["#3a4776","#1b2244"],vinho:["#b0362a","#6d1a12"],grafite:["#3b3c42","#111216"],
+  ouro:["#f5c84c","#9a6a10"],esmeralda:["#2fbf7f","#0f5a3a"],aurora:["#8a5cff","#ff4fd8"],carbono:["#4a4f58","#0b0c0f"]};
 const applyCfgBase=applyCfg;
 applyCfg=function(){
   applyCfgBase();
@@ -3228,11 +3554,15 @@ applyCfg=function(){
   r.setProperty("--sq1",m[0]); r.setProperty("--sq2",m[1]); r.setProperty("--bk1",c[0]); r.setProperty("--bk2",c[1]);
   document.querySelectorAll(".sw[data-k]").forEach(b=>b.setAttribute("aria-checked",cfg[b.dataset.k]?"true":"false"));
   document.querySelectorAll("[data-k] > button[data-v]").forEach(b=>b.classList.toggle("on",cfg[b.parentNode.dataset.k]===b.dataset.v));
+  document.querySelectorAll(".swatches > button[data-v]").forEach(b=>{ const L=lockOf(b.parentNode.dataset.k,b.dataset.v); b.classList.toggle("locked",!!L); b.title=L?`Conquista: ${L.n} (${L.d})`:""; });
+  try{ renderAch(); }catch(e){}
 };
 document.querySelectorAll(".sw[data-k]").forEach(b=>b.onclick=()=>{ const k=b.dataset.k; cfg[k]=!cfg[k]; save(); applyCfg(); sfx.sel();
   if(k==="music") cfg.music?musStart():musStop();
   if(k==="dim"&&mode==="play") render(); });
-document.querySelectorAll("[data-k] > button[data-v]").forEach(b=>b.onclick=()=>{ const k=b.parentNode.dataset.k; cfg[k]=b.dataset.v; save(); applyCfg(); sfx.sel();
+document.querySelectorAll("[data-k] > button[data-v]").forEach(b=>b.onclick=()=>{ const k=b.parentNode.dataset.k;
+  { const L=lockOf(k,b.dataset.v); if(L){ sfx.bad(); b.classList.remove("nope"); void b.offsetWidth; b.classList.add("nope"); const sn=b.parentNode.parentNode.querySelector("small.lockmsg")||Object.assign(document.createElement("small"),{className:"lockmsg"}); sn.textContent=`🔒 ${L.l}: ${L.d}.`; b.parentNode.after(sn); return; } }
+  cfg[k]=b.dataset.v; save(); applyCfg(); sfx.sel();
   if(k==="sortDir"&&mode==="play"&&hand){ sortHand(); render(); } if(k==="mesa"||k==="costas") { if(mode==="play") render(); } });
 // estatísticas
 function renderStats(){
@@ -3561,7 +3891,7 @@ $("lb-share").onclick=()=>{
 $("lb-start").onclick=()=>hostStart();
 
 // ---------- sala (lobby) ----------
-const lobbyMsg=()=>({t:"lobby",code:NET.code,mode:NET.mode,target:NET.target,shop:!!NET.shop,rounds:NET.rounds,seats:NET.seats.map(x=>x&&{pid:x.pid,name:x.name})});
+const lobbyMsg=()=>({t:"lobby",b:GAME_BUILD,code:NET.code,mode:NET.mode,target:NET.target,shop:!!NET.shop,rounds:NET.rounds,seats:NET.seats.map(x=>x&&{pid:x.pid,name:x.name})});
 function hostLobbyPush(){ NET.lobby=lobbyMsg(); for(const c of NET.conns.values()) try{ c.send(NET.lobby); }catch(e){} renderLobby(); }
 function renderLobby(){
   const L=NET.lobby; if(!L) return;
@@ -3615,12 +3945,18 @@ function hostConn(c){
   c.on("close",()=>hostDrop(c));
   c.on("error",()=>{});
 }
+// texto do aviso de versão diferente
+function verMsg(mine,other,who){
+  const f=v=>v?("na v"+String(v).replace(/[^0-9a-z.\-]/gi,"").slice(0,20)):"numa versão antiga";
+  return `Versões diferentes: você está ${f(mine)} e ${who} ${f(other)}. Abram os dois a mesma versão do jogo (o mesmo link ou a mesma branch) e tentem de novo.`;
+}
 function reject(c,why){ try{ c.send({t:"no",why}); }catch(e){} setTimeout(()=>{ try{c.close();}catch(e){} },400); }
 function hostData(c,m){
   const pid=c.peer;
   if(m.t==="ping") return;
   if(m.t==="hello"){
     const name=cleanName(m.name)||"Jogador";
+    if(m.b!==GAME_BUILD) return reject(c,verMsg(m.b,GAME_BUILD,"o anfitrião"));
     if(NET.on){ // partida em andamento: só volta quem caiu (mesmo nome)
       const e=P.findIndex(p=>p.dropped&&cleanName(p.real)===name);
       if(e<0) return reject(c,"A partida já começou.");
@@ -3857,7 +4193,7 @@ function netEndHand(winner,how,lastT){
   if(ws!==null){
     // coringas de quem está no lado vencedor
     P.forEach((p,i)=>{ if(sideOf(i)!==ws) return;
-      if(bonus&&hasP(i,"rei")){ pts+=20; bl.push("Rei da Batida +20"); }
+      if(kind!=="lock"&&hasP(i,"rei")){ const v=bonus?30:10; pts+=v; bl.push(`Rei da Batida +${v}`); }
       if(hasP(i,"alta")){ pts+=10; bl.push("Chama +10"); }
       if(hasP(i,"cresc")&&p.streak>1){ const v=5*(p.streak-1); pts+=v; bl.push(`Bola de Neve +${v}`); }
       if(hasP(i,"cinco")&&p.dbl){ pts+=5*p.dbl; bl.push(`Estrela +${5*p.dbl}`); }
@@ -3920,7 +4256,7 @@ function joinRoom(code){
       c.on("open",()=>{ ok=true; clearTimeout(to); $("on-join").disabled=false;
         NET.role="client"; NET.peer=peer; NET.hostConn=c; NET.code=code; NET.me=id; NET.leaving=false; NET.lastKey="";
         watch(c,()=>clientLost("A conexão com o anfitrião caiu.")); heartbeat();
-        c.send({t:"hello",name:myName(),v:1}); onStatus("Conectado! Entrando…"); });
+        c.send({t:"hello",name:myName(),v:1,b:GAME_BUILD}); onStatus("Conectado! Entrando…"); });
       c.on("data",m=>{ c._last=Date.now(); if(m&&typeof m==="object") clientData(m); });
       c.on("close",()=>{ if(ok) clientLost("O anfitrião saiu da sala."); });
       c.on("error",()=>{});
@@ -3931,9 +4267,10 @@ function joinRoom(code){
 }
 function clientData(m){
   if(m.t==="ping") return;
-  if(m.t==="no"){ const w=cleanTxt(m.why)||"Não deu para entrar."; netLeave(); openOnline(); onStatus(w,true); sfx.bad(); return; }
+  if(m.t==="no"){ const w=String(m.why||"").replace(/[<>&"'`\\]/g,"").slice(0,260)||"Não deu para entrar."; netLeave(); openOnline(); onStatus(w,true); sfx.bad(); return; }
   if(m.t==="bye"){ clientLost("O anfitrião encerrou a sala."); return; }
   if(m.t==="lobby"){
+    if(m.b!==GAME_BUILD){ const w=verMsg(GAME_BUILD,m.b,"o anfitrião"); netLeave(); openOnline(); onStatus(w,true); sfx.bad(); return; }
     NET.lobby={code:cleanTxt(m.code),mode:NMODES[m.mode]?m.mode:"1x1",target:num(m.target)||100,shop:!!m.shop,rounds:[1,3,5].includes(num(m.rounds))?num(m.rounds):1,seats:(m.seats||[]).slice(0,4).map(x=>x&&{pid:String(x.pid),name:cleanName(x.name)})};
     NET.mode=NET.lobby.mode; NET.target=NET.lobby.target; NET.shop=NET.lobby.shop; NET.rounds=NET.lobby.rounds;
     if(!NET.on){ if($("online").classList.contains("hidden")) screen("online"); onStatus(""); renderLobby(); }
