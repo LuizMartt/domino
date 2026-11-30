@@ -2810,18 +2810,25 @@ function render(fromPlay){
   if(has("par")) bal.innerHTML=`<span>saíram</span>`+[0,1,2,3,4,5,6].map(n=>`<b class="${seenCount(n)>=7?"out":""}${n===banNum?" ban":""}"><i>${n}</i>${seenCount(n)}/7</b>`).join("");
   // coringas na barra
   $("jn").textContent=jokers.length;
-  const jk=$("jokers"); jk.innerHTML="";
+  const jk=$("jokers");
   if(jSel!==null&&!jokers[jSel]) jSel=null;
   if($("jmax")) $("jmax").textContent=slotsN();
-  for(let i=0;i<slotsN();i++){
-    const j=jokers[i], d=document.createElement(j?"button":"div");
-    if(!j){d.className="rs empty";jk.appendChild(d);continue;}
+  // reaproveita o espaço quando o coringa é o mesmo: não refaz a arte (nem reinicia a animação) a cada jogada
+  const nS=slotsN(); while(jk.children.length>nS) jk.lastChild.remove();
+  for(let i=0;i<nS;i++){
+    const j=jokers[i], old=jk.children[i], key=j?j.id+"|"+j.r:"";
+    let d=old;
+    if(!d||d.dataset.key!==key||d.tagName!==(j?"BUTTON":"DIV")){
+      d=document.createElement(j?"button":"div"); d.dataset.key=key;
+      if(j) d.innerHTML=jtile(j,26);
+      if(old) old.replaceWith(d); else jk.appendChild(d);
+    }
+    if(!j){d.className="rs empty";continue;}
     const ready=j.act&&mode==="play"&&!used[j.id];
-    d.className="rs"+(j.r==="l"||j.r==="x"?" leg":"")+(jSel===i?" on":"")+(j.act?" act":"")+(ready?" ready":"")+(j.act&&used[j.id]?" spent":""); d.dataset.j=i; d.style.setProperty("--c",RC[j.r]); d.innerHTML=jtile(j,26);
+    d.className="rs"+(j.r==="l"||j.r==="x"?" leg":"")+(jSel===i?" on":"")+(j.act?" act":"")+(ready?" ready":"")+(j.act&&used[j.id]?" spent":""); d.dataset.j=i; d.style.setProperty("--c",RC[j.r]);
     d.onclick=e=>{ e.stopPropagation(); jSel=jSel===i?null:i; if(jSel===null) hidePop(); else showPop(i,true); };
     d.onmouseenter=()=>{ if(HOVER&&jSel===null) showPop(i,false); };
     d.onmouseleave=()=>{ if(HOVER&&jSel===null) hidePop(); };
-    jk.appendChild(d);
   }
   if(jSel!==null) showPop(jSel,true); else hidePop();
   $("area").classList.toggle("hidden",mode!=="play");
@@ -3298,18 +3305,24 @@ function buildHome2(){
 (function(){
   const cv=$("swirl"); if(!cv) return; let cx=null; try{ cx=cv.getContext("2d"); }catch(e){} if(!cx) return; let W=160,H=90,img=null,last=0;
   const PAL=[[4,22,17],[8,46,35],[15,90,67],[31,138,98],[23,78,62],[28,35,64],[245,178,68]];
-  function size(){ const a=innerWidth/Math.max(1,innerHeight); W=a>=1?220:110; H=Math.round(W/a); cv.width=W; cv.height=H; img=cx.createImageData(W,H); }
-  function frame(t){
-    const d=img.data, T=t/1000, asp=W/H;
+  // a geometria de cada pixel (ângulo, raio, log) não muda: calcula uma vez por tamanho, e cada quadro só faz os dois senos
+  let G1=null,G2=null,G3=null,GD=null;
+  function size(){ const a=innerWidth/Math.max(1,innerHeight); W=a>=1?220:110; H=Math.round(W/a); cv.width=W; cv.height=H; img=cx.createImageData(W,H);
+    const N=W*H, asp=W/H; G1=new Float64Array(N); G2=new Float64Array(N); G3=new Float64Array(N); GD=new Float64Array(N);
     for(let y=0;y<H;y++) for(let x=0;x<W;x++){
-      const nx=(x/W-.5)*asp*2, ny=(y/H-.44)*2, r=Math.sqrt(nx*nx+ny*ny)+.001, a=Math.atan2(ny,nx), lr=Math.log(r);
-      const v=Math.sin(a*3+lr*5.5-T*.55)+.65*Math.sin(a*2-lr*3.2+T*.35+r*3);
+      const nx=(x/W-.5)*asp*2, ny=(y/H-.44)*2, r=Math.sqrt(nx*nx+ny*ny)+.001, a=Math.atan2(ny,nx), lr=Math.log(r), q=y*W+x;
+      G1[q]=a*3+lr*5.5; G2[q]=a*2-lr*3.2; G3[q]=r*3; GD[q]=Math.max(.18,1-r*.55);
+    }
+  }
+  function frame(t){
+    const d=img.data, T=t/1000, t1=T*.55, t2=T*.35, N=W*H;
+    for(let q=0,o=0;q<N;q++,o+=4){
+      const v=Math.sin(G1[q]-t1)+.65*Math.sin(G2[q]+t2+G3[q]);
       let n=(v+1.65)/3.3; n=n<0?0:n>1?1:n;
-      const f=Math.min(n,.999)*5, i=Math.floor(f), k=f-i, A=PAL[i], B=PAL[Math.min(5,i+1)];
-      let c=[A[0]+(B[0]-A[0])*k,A[1]+(B[1]-A[1])*k,A[2]+(B[2]-A[2])*k];
-      if(n>.84){ const g=Math.min(1,(n-.84)/.12)*.85; c=[c[0]+(245-c[0])*g,c[1]+(178-c[1])*g,c[2]+(68-c[2])*g]; }
-      const dim=Math.max(.18,1-r*.55), o=(y*W+x)*4;
-      d[o]=c[0]*dim; d[o+1]=c[1]*dim; d[o+2]=c[2]*dim; d[o+3]=255;
+      const f=Math.min(n,.999)*5, i=Math.floor(f), k=f-i, A=PAL[i], B=PAL[i<5?i+1:5];
+      let c0=A[0]+(B[0]-A[0])*k, c1=A[1]+(B[1]-A[1])*k, c2=A[2]+(B[2]-A[2])*k;
+      if(n>.84){ const g=Math.min(1,(n-.84)/.12)*.85; c0=c0+(245-c0)*g; c1=c1+(178-c1)*g; c2=c2+(68-c2)*g; }
+      const dim=GD[q]; d[o]=c0*dim; d[o+1]=c1*dim; d[o+2]=c2*dim; d[o+3]=255;
     }
     cx.putImageData(img,0,0);
   }
@@ -3321,6 +3334,32 @@ function buildHome2(){
   }
   size(); frame(0); addEventListener("resize",()=>{ size(); frame(performance.now()); });
   requestAnimationFrame(loop);
+})();
+// ---------- desempenho: a arte animada dos coringas anda a 30 quadros por segundo ----------
+// As animações são as mesmas (runas, gema, partículas, brilho); só deixam de forçar o navegador a redesenhar a 60 fps.
+(function(){
+  const tl=document.timeline; if(!tl||!document.getAnimations) return;
+  let list=[], last=0, dirty=true;
+  function collect(){ dirty=false;
+    for(const a of document.getAnimations()){
+      const el=a.effect&&a.effect.target;
+      if(a._jt||!(el instanceof SVGElement)||!el.closest(".jt2")) continue;
+      a._jt=1; a._b=tl.currentTime-(a.currentTime||0); a.pause(); list.push(a);
+    }
+  }
+  const hasJ=n=>n.nodeType===1&&(n.classList.contains("jt2")||!!n.closest(".jt2")||!!n.querySelector(".jt2"));
+  try{ new MutationObserver(ms=>{ if(dirty) return;
+    for(const m of ms){ if(m.type==="attributes"?hasJ(m.target):[...m.addedNodes].some(hasJ)){ dirty=true; return; } }
+  }).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class"]}); }catch(e){}
+  function tick(t){
+    requestAnimationFrame(tick);
+    if(t-last<32) return; last=t;
+    if(dirty) collect();
+    const now=tl.currentTime; let k=0;
+    for(const a of list){ const el=a.effect&&a.effect.target; if(a.playState==="idle"||!el||!el.isConnected) continue; a.currentTime=now-a._b; list[k++]=a; }
+    list.length=k;
+  }
+  requestAnimationFrame(tick);
 })();
 // ---------- home: dicas que trocam ----------
 (function(){
