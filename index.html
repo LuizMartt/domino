@@ -1295,8 +1295,8 @@ body.bosslvl::before{display:none}
 body.bosslvl #table{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/5px 5px,radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--sq1,#2f5e49) 84%,transparent) 0%,color-mix(in srgb,var(--sq2,#1d3d30) 92%,transparent) 100%)}
 body.bosslvl .felt{background:transparent!important}
 body.bosslvl .boardwrap{background:rgba(14,10,24,.7)!important}
-@media (min-width:760px){body.bosslvl.widegame #seats{padding-top:clamp(70px,22vh,240px)}}
-@media (max-width:759px){body.bosslvl #seats{padding-top:clamp(60px,16vh,170px)}}
+@media (min-width:760px){body.bosslvl.widegame .mesa3d-out{padding-top:clamp(70px,22vh,240px)}}
+@media (max-width:759px){body.bosslvl .mesa3d-out{padding-top:clamp(60px,16vh,170px)}}
 #bossbg.hurt{animation:bhurt .5s}#bossbg.power{animation:bpow .6s}#bossbg.laugh{animation:blaugh .5s}
 body.bosslvl .opp-seat.bossseat .seat-id{visibility:hidden;position:relative}
 .opp-seat.bossseat.p2 .seat-id::after{content:"FASE 2";visibility:visible;position:absolute;left:50%;transform:translateX(-50%);background:#ff3b1a;color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;padding:1px 5px;border-radius:4px;border:2px solid #0e1619}
@@ -3519,7 +3519,7 @@ function bossScreenFrame(now){
   const x=bossBgEl.getContext("2d"), d=BGS.img.data;
   const c0=[10,7,16], c1=hex3(B.dk), c2=hex3(ph===2?"#5a0f12":B.dk).map((v,i)=>Math.min(255,v*1.6+12)), acc=hex3(ph===2?"#ff3b1a":B.acc);
   const tr=$("table").getBoundingClientRect(), tw=tr.width/P;
-  const bw=B.w, bh=B.h, sr=$("seats").getBoundingClientRect();
+  const bw=B.w, bh=B.h, sr=(document.querySelector(".mesa3d-out")||$("seats")).getBoundingClientRect();
   const cx=(tr.left+tr.width/2)/P, by=Math.round(Math.max(sr.top/P-6,2)), cy=by+bh*.4;
   for(let j=0;j<H;j++) for(let i=0;i<W;i++){
     const dx=i-cx, dy=(j-cy)*1.2, dd=Math.sqrt(dx*dx+dy*dy), an=Math.atan2(dy,dx), r=BGS.noise[j*W+i];
@@ -3903,6 +3903,24 @@ function placeRail(){
     if(op) op.style.setProperty("--tw",w+"px");
     if(op) op.style.width=(fits||gameMode!==3?w:Math.min(cw0,Math.max(w,540)))+"px";
     bw.style.setProperty("width",w+"px","important"); bw.style.setProperty("height",h+"px","important");
+    // mesa em perspectiva: a inclinação achata a mesa, então ela pode crescer e sobe para ocupar o espaço que sobra em cima
+    { const m3o=document.querySelector(".mesa3d-out"), m3=document.querySelector(".mesa3d");
+      if(m3o&&m3){ m3o.style.marginTop="0px";
+        const lay=m3.offsetHeight, k=lay?m3.getBoundingClientRect().height/lay:1;
+        if(k>0&&k<.97){ const w2=Math.round(Math.max(300,Math.min(cw-(lay3?0:90)-2*side,(window.innerHeight-hh-40)/k-oh,780)));
+          if(op) op.style.setProperty("--tw",w2+"px");
+          if(op&&(fits||gameMode!==3)) op.style.width=w2+"px";
+          bw.style.setProperty("width",w2+"px","important"); bw.style.setProperty("height",w2+"px","important");
+          // o que fica mais alto na tela: o topo da mesa inclinada ou as plaquinhas de nome (em pé)
+          let top=m3.getBoundingClientRect().top; m3.querySelectorAll(".seat-id,.bubble").forEach(e=>{ const t=e.getBoundingClientRect().top; if(e.offsetWidth&&t<top) top=t; });
+          const pad=parseFloat(getComputedStyle(m3o).paddingTop)||0;
+          let lift=Math.round(top-m3o.getBoundingClientRect().top-pad-8); if(lift>0) m3o.style.marginTop=(-lift)+"px"; else lift=0;
+          // sobrou espaço embaixo? divide entre em cima e embaixo; passou da tela? encolhe a mesa
+          const hrb=hr?hr.getBoundingClientRect().bottom:0, free=window.innerHeight-14-hrb;
+          if(free<0){ const w3=Math.max(300,Math.round(w2+free/Math.max(k,.4)));
+            if(op) op.style.setProperty("--tw",w3+"px"); if(op&&(fits||gameMode!==3)) op.style.width=w3+"px";
+            bw.style.setProperty("width",w3+"px","important"); bw.style.setProperty("height",w3+"px","important"); }
+          else if(free>16){ m3o.style.marginTop=(-lift+Math.round(free/2))+"px"; } } } }
     const r=bw.getBoundingClientRect(); if(!r.width) return;
     const sh=lay3?Math.max(28,Math.min(60,Math.floor(((hr0.width-24)/slotsN()-6)/.82),window.innerHeight-hr0.bottom-66)):Math.max(24,Math.min(62,Math.floor((r.height-116)/slotsN()-6)));
     rail.style.setProperty("--sh",sh+"px"); rail.style.setProperty("--sk",(sh/62).toFixed(3)); rail.style.setProperty("--sg",(sh<46?5:8)+"px");
