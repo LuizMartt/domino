@@ -2422,6 +2422,10 @@ function crossOf(sp,A){
   const occ=occupied(), all=[a,...res];
   if(all.some(c=>occ.has(c[0]+","+c[1]))) return null;
   if(inMesa(a[0],a[1])&&!res.every(c=>inMesa(c[0],c[1]))) return null;
+  // as pontas da dupla em pé também não podem encostar em outra pedra
+  { const sd=Object.keys(arms).find(k=>arms[k]===A); let last=null; for(let i=plays.length-1;i>=0;i--) if(plays[i].side===sd){ last=plays[i].rec; break; } if(!last){ const f0=plays.find(p=>p.side==="C"); last=f0?f0.rec:chain[0]; }
+    const own=new Map(); chain.forEach(r=>{ r.cells.forEach(c=>own.set(c[0]+","+c[1],r)); if(r.res) r.res.forEach(c=>own.set(c[0]+","+c[1],r)); });
+    if(res.some(c=>[[1,0],[-1,0],[0,1],[0,-1]].some(([x,y])=>{ const r=own.get((c[0]+x)+","+(c[1]+y)); return r&&r!==last; }))) return null; }
   return {cells:[a],res,o:hor?"v":"h",dir:"s",dx:A.dx,dy:A.dy,first:true,cross:true};
 }
 const firstCross=()=>{ const c=startAt?startAt[0]:TW/2, y=startAt?Math.max(-TW/2+1,Math.min(TW/2-2,startAt[1])):0; return {cells:[[c,y]],res:[[c,y-1],[c,y+1]],o:"v",dir:"s",first:true,cross:true}; };
@@ -2450,6 +2454,30 @@ function spotsFor(side){
     const h=sp.first?sp.cells[1]:sp.cells[0];
     return Math.min(flood(h,o,inside,cap),...OB.map(B=>flood([B.hx,B.hy],o,inside,cap))); };
   const inside=sp=>sp.cells.every(c=>inMesa(c[0],c[1]));
+  // a pedra nova não pode encostar em nenhuma outra além da que ela continua (sempre fica 1 casa de folga)
+  let lastHere=null; for(let i=plays.length-1;i>=0;i--){ if(plays[i].side===side){ lastHere=plays[i].rec; break; } }
+  if(!lastHere&&chain.length){ const f0=plays.find(p=>p.side==="C"); lastHere=f0?f0.rec:chain[0]; }
+  const own=new Map(); chain.forEach(r=>{ r.cells.forEach(c=>own.set(c[0]+","+c[1],r)); if(r.res) r.res.forEach(c=>own.set(c[0]+","+c[1],r)); });
+  const gap=sp=>sp.cells.every(c=>[[1,0],[-1,0],[0,1],[0,-1]].every(([ax,ay])=>{ const r=own.get((c[0]+ax)+","+(c[1]+ay)); return !r||r===lastHere; }));
+  // olha uma jogada à frente: depois desta pedra ainda dá para continuar sem encostar em nada?
+  const ahead=sp=>{ const far=sp.first?sp.cells[1]:sp.cells[0], dx=sp.dx, dy=sp.dy, o2=new Map(own); const me={};
+    sp.cells.forEach(c=>o2.set(c[0]+","+c[1],me));
+    const nx=[[dx,dy],[dy,dx],[-dy,-dx]].map(([ax,ay])=>{ const a=[far[0]+dx,far[1]+dy]; return (ax===dx&&ay===dy)?[a,[a[0]+dx,a[1]+dy]]:[a,[a[0]+ax,a[1]+ay]]; });
+    return nx.some(cs=>cs.every(c=>inMesa(c[0],c[1])&&!o2.has(c[0]+","+c[1])&&[[1,0],[-1,0],[0,1],[0,-1]].every(([x,y])=>{ const r=o2.get((c[0]+x)+","+(c[1]+y)); return !r||r===me; }))); };
+  // espaço "folgado" depois da pedra: casas livres que não encostam em nenhuma pedra antiga (evita entrar em beco)
+  const gapRoom=(sp,cap)=>{ const me=new Set(sp.cells.map(c=>c[0]+","+c[1]));
+    const bad=(x,y)=>{ const k=x+","+y; if(me.has(k)||own.has(k)||!inMesa(x,y)) return true;
+      return [[1,0],[-1,0],[0,1],[0,-1]].some(([ax,ay])=>own.has((x+ax)+","+(y+ay))); };
+    const far=sp.first?sp.cells[1]:sp.cells[0], q=[far], seen=new Set([far[0]+","+far[1]]); let n=0;
+    while(q.length&&n<cap){ const [x,y]=q.shift(); for(const [ax,ay] of [[1,0],[-1,0],[0,1],[0,-1]]){ const nx=x+ax, ny=y+ay, k=nx+","+ny;
+      if(seen.has(k)) continue; seen.add(k); if(bad(nx,ny)) continue; q.push([nx,ny]); n++; } }
+    return n; };
+  { const g0=all.filter(sp=>free(sp)&&gap(sp)&&inside(sp)&&room(sp,true,10)>=10), gr=g0.filter(sp=>gapRoom(sp,14)>=14), ga=g0.filter(ahead), g1=gr.length?gr:ga.length?ga:g0;
+    let g2=g1.length?g1:side2.filter(sp=>free(sp)&&gap(sp)&&inside(sp)&&room(sp,true,10)>=10);
+    // sem espaço folgado dentro da mesa: antes de deixar encostar, aceita pouco espaço ou passar um pouco da borda
+    if(!g2.length) g2=all.filter(sp=>free(sp)&&gap(sp)&&inside(sp));
+    if(!g2.length) g2=all.filter(sp=>free(sp)&&gap(sp)&&room(sp,false,10)>=10);
+    if(g2.length){ if(lastHere&&lastHere.cross&&!A.cross){ const st=g2.filter(sp=>sp.dir==="s"); if(st.length) return st; } return g2; } }
   let cand=all.filter(free);
   let ok=cand.filter(sp=>inside(sp)&&room(sp,true,10)>=10);
   if(!ok.length){ const c2=side2.filter(free); ok=c2.filter(sp=>inside(sp)&&room(sp,true,10)>=10); cand=cand.concat(c2); }
@@ -2465,8 +2493,6 @@ function spotsFor(side){
     ok=[all[0]];
   }
   // logo depois de uma dupla atravessada a fileira segue reta (virar ali deixa a pedra grudada do lado da dupla)
-  let lastHere=null; for(let i=plays.length-1;i>=0;i--){ if(plays[i].side===side){ lastHere=plays[i].rec; break; } }
-  if(!lastHere&&chain.length) lastHere=chain[0];
   if(lastHere&&lastHere.cross&&!A.cross){ const st=ok.filter(sp=>sp.dir==="s"); if(st.length) return st; }
   // você escolhe para onde a fileira vai: seguir reto ou virar para um dos lados (os bots usam a primeira opção)
   return ok;
