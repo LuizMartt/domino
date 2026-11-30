@@ -1287,6 +1287,20 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .shead h2,.sethead h2{grid-column:2;text-align:center;line-height:1.1}
 .shead::after,.sethead::after{content:"";grid-column:3}
 /* chefes: retrato em pixel art acima da mesa */
+#bossbg{position:fixed;left:0;top:0;z-index:-1;display:none;pointer-events:none;image-rendering:pixelated;image-rendering:crisp-edges}
+#bossbg.on{display:block}
+html:has(body.bosslvl){background:#07050c}
+body.bosslvl{background:transparent!important}
+body.bosslvl::before{display:none}
+body.bosslvl #table{background:radial-gradient(rgba(255,255,255,.035) 1px,transparent 1.2px) 0 0/5px 5px,radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--sq1,#2f5e49) 84%,transparent) 0%,color-mix(in srgb,var(--sq2,#1d3d30) 92%,transparent) 100%)}
+body.bosslvl .felt{background:transparent!important}
+body.bosslvl .boardwrap{background:rgba(14,10,24,.7)!important}
+@media (min-width:760px){body.bosslvl.widegame #seats{padding-top:clamp(70px,22vh,240px)}}
+@media (max-width:759px){body.bosslvl #seats{padding-top:clamp(60px,16vh,170px)}}
+#bossbg.hurt{animation:bhurt .5s}#bossbg.power{animation:bpow .6s}#bossbg.laugh{animation:blaugh .5s}
+body.bosslvl .opp-seat.bossseat .seat-id{visibility:hidden;position:relative}
+.opp-seat.bossseat.p2 .seat-id::after{content:"FASE 2";visibility:visible;position:absolute;left:50%;transform:translateX(-50%);background:#ff3b1a;color:#fff;font-size:10px;font-weight:700;letter-spacing:1px;padding:1px 5px;border-radius:4px;border:2px solid #0e1619}
+@media (prefers-reduced-motion:reduce){#bossbg{animation:none!important}}
 .bossbox{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;margin-bottom:2px;z-index:3}
 .bossbox canvas{width:clamp(120px,min(17vw,23vh),210px);display:block;image-rendering:pixelated;image-rendering:crisp-edges;border:3px solid var(--a,#ff5a1f);border-radius:8px;background:#07050c;box-shadow:0 0 18px color-mix(in srgb,var(--a,#ff5a1f) 40%,transparent),0 4px 0 #0e1619}
 .bossbox .bnm{display:none;font-size:13px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--a,#ff5a1f);text-shadow:0 2px 0 #0e1619}
@@ -2819,7 +2833,7 @@ const bossIs=id=>{ const b=bossNow(); return !!b&&b.id===id&&mode==="play"; };
 const bossPhase=()=>(round>=MAXR||handsWon>=1)?2:1;
 var bossPhaseShown=1;
 function bsay(t,ms){ const b=bossIdx(); if(!P[b]) return; talk[b]={t,until:Date.now()+(ms||2600)}; renderSeats(); setTimeout(renderSeats,(ms||2600)+60); }
-function bossFx(c){ const el=document.querySelector(".bossbox"); if(!el) return; el.classList.remove("hurt","power","laugh"); void el.offsetWidth; el.classList.add(c); }
+function bossFx(c){ const el=document.getElementById("bossbg"); if(!el) return; el.classList.remove("hurt","power","laugh"); void el.offsetWidth; el.classList.add(c); }
 const shortLimit=()=>{ const ch=curCh(); if(!ch.short) return 0; return bossIs("cuco")&&bossPhase()===2?10:ch.short; };
 
 // ---------- desenho em pixel ----------
@@ -2976,6 +2990,74 @@ function bossDrawFrame(now){
 }
 let bossLast=0;
 (function bossLoop(now){ if(now-bossLast>90){ bossLast=now; try{ bossDrawFrame(now); }catch(e){} } requestAnimationFrame(bossLoop); })(0);
+// ---------- chefe em tela cheia: o cenário inteiro vira o covil do chefe ----------
+const bossBgEl=document.createElement("canvas"); bossBgEl.id="bossbg"; document.body.appendChild(bossBgEl);
+const BGS={W:0,H:0,P:4,img:null,off:null,offId:null,noise:null};
+const hex3=h=>[parseInt(h.slice(1,3),16),parseInt(h.slice(3,5),16),parseInt(h.slice(5,7),16)];
+function bossScreenOn(){ const B=bossNow(); return !!B&&mode==="play"&&!$("game").classList.contains("hidden"); }
+// enfeites que se espalham pela tela inteira, um estilo por chefe
+function bossScreenFx(g,B,t,cx,cy,W,H,ph){
+  const acc=ph===2?"#ff3b1a":B.acc;
+  const curve=(pts,ph2,fn)=>{ let last=null; for(let s=0;s<=1;s+=0.006){ const u=1-s;
+    let X=u*u*u*pts[0][0]+3*u*u*s*pts[1][0]+3*u*s*s*pts[2][0]+s*s*s*pts[3][0], Y=u*u*u*pts[0][1]+3*u*u*s*pts[1][1]+3*u*s*s*pts[2][1]+s*s*s*pts[3][1];
+    X+=Math.sin(t*1.6+ph2+s*7)*s*6; Y+=Math.cos(t*1.3+ph2+s*6)*s*5; fn(X,Y,s); last=[X,Y]; } return last; };
+  const ends=[[-6,H*.15],[W*.08,-6],[W*.92,-6],[W+6,H*.18],[-6,H*.62],[W+6,H*.58],[W*.12,H+6],[W*.88,H+6]];
+  if(B.id==="contador"){
+    ends.forEach((e,k)=>{ const end=curve([[cx,cy],[cx+(e[0]-cx)*.3,cy-20+k*4],[cx+(e[0]-cx)*.7,e[1]+(k%2?25:-25)],e],k*.9,(X,Y,s)=>{ const w=Math.max(2,7-s*4),band=Math.floor(s*60)%3===0;
+      g.R(X-w/2-1,Y-w/2-1,w+2,w+2,"#100a08"); g.R(X-w/2,Y-w/2,w,w,band?"#6b6250":"#cfc7b0"); if(Math.floor(s*60)%7===3) g.P(X,Y,acc); }); }); }
+  else if(B.id==="tranca"){
+    ends.forEach((e,k)=>{ curve([[cx,cy],[cx+(e[0]-cx)*.35,cy+10],[cx+(e[0]-cx)*.75,e[1]+20],e],k,(X,Y,s)=>{ const i=Math.floor(s*90); if(i%2){ g.R(X-1,Y-1,4,3,"#120c0a"); g.R(X,Y,3,2,"#9aa0ac"); } else { g.R(X-1,Y-1,3,4,"#120c0a"); g.R(X,Y,1,2,"#5a5f6a"); } });
+      const px=cx+(e[0]-cx)*.55, py=cy+(e[1]-cy)*.55+Math.sin(t*2+k)*3; g.R(px-1,py-1,9,9,"#120c0a"); g.R(px,py+3,7,5,"#8a8f99"); g.O(px+3,py+3,3,"#8a8f99"); g.P(px+3,py+5,acc); }); }
+  else if(B.id==="cuco"){
+    const ang=Math.sin(t*1.9)*.5, L=H*.75, ex=cx+Math.sin(ang)*L, ey=cy+Math.cos(ang)*L;
+    g.L(cx,cy,ex,ey,"#3a2a1a",3); for(let i=-14;i<=14;i++){ const yy=Math.round(ey+Math.abs(i)*.45); g.R(ex+i,yy,1,5,i%3===0?"#e8eef4":"#9aa0ac"); } g.R(ex-14,ey+4,29,1,acc);
+    for(let k=0;k<12;k++){ const a=k/12*6.283+t*.05, r=Math.min(W,H)*.46; const X=cx+Math.cos(a)*r*1.4, Y=H*.5+Math.sin(a)*r; g.R(X-1,Y-2,3,5,k%3===0?acc:"#5a4f3e"); } }
+  else if(B.id==="penhor"){
+    for(let i=4;i<W;i+=14){ g.R(i,0,3,H,"#0d0a10"); g.R(i,0,1,H,"#2a2f3a"); }
+    for(let k=0;k<7;k++){ const X=(k+.5)*W/7, Y=12+Math.sin(t*1.8+k)*3+(k%2)*10; g.L(X,0,X,Y,"#5a4f3e"); g.R(X-4,Y,9,6,"#e8dcc0"); g.P(X-3,Y+1,"#120c0a"); g.R(X-1,Y+3,5,1,acc); } }
+  else if(B.id==="gata"){
+    curve([[cx+30,cy+10],[W*.95,cy],[W*.9,H*.95],[W*.15,H*.8]],0,(X,Y,s)=>{ const w=Math.max(3,9-s*5); g.R(X-w/2,Y-w/2,w,w,"#050307"); });
+    for(let k=0;k<14;k++){ const X=bhs(k,91)*W, Y=bhs(k,92)*H; if(Math.abs(X-cx)<40&&Y<cy+40) continue; if((Math.floor(t*3+k*5)%17)<2) continue; g.R(X-2,Y,2,2,acc); g.R(X+2,Y,2,2,acc); g.P(X-1,Y,"#120c0a"); g.P(X+3,Y,"#120c0a"); } }
+  else if(B.id==="banqueiro"){
+    for(let k=0;k<6;k++) curve([[cx+12,cy-14],[cx+30+k*10,cy-50],[k%2?W*.1:W*.9,H*.2+k*8],[k%2?-5:W+5,H*(.1+k*.12)]],k*1.1,(X,Y,s)=>{ if(Math.floor(s*80)%2) g.R(X,Y,2,2,s<.4?"#6a6070":"#3a3444"); });
+    for(let k=0;k<26;k++){ const s=((t*.35+bhs(k,5))%1); const X=bhs(k,6)*W, Y=s*H; g.R(X,Y,3,3,"#120c0a"); g.R(X,Y,2,2,k%3?acc:"#c98a10"); } }
+  else if(B.id==="espelho"){
+    [[cx,cy,-5,H*.4],[cx,cy,W+5,H*.3],[cx,cy,W*.2,H+5],[cx,cy,W*.85,H+5],[cx,cy,W*.5,-5]].forEach(([a,b,c,d],k)=>{ let X=a,Y=b; const n=7; for(let i=1;i<=n;i++){ const nx=a+(c-a)*i/n+(bhs(k,i)-.5)*18, ny=b+(d-b)*i/n+(bhs(i,k)-.5)*18; g.L(X,Y,nx,ny,"#e8eef4"); g.L(X+1,Y,nx+1,ny,"#3a2a5a"); X=nx; Y=ny; } });
+    for(let k=0;k<10;k++){ const X=bhs(k,71)*W, Y=bhs(k,72)*H+Math.sin(t*1.5+k)*3; g.T(X,Y,X+5,Y+2,X+1,Y+7,"#d8d0e8"); } }
+  for(let k=0;k<40;k++){ const ex=(bhs(k,13)*W+Math.sin(t+k)*4), ey=H-((t*9*(.5+bhs(k,17))+bhs(k,19)*H)%H); g.P(ex,ey,acc); }
+}
+function bossScreenFrame(now){
+  const on=bossScreenOn(), was=document.body.classList.contains("bosslvl"); document.body.classList.toggle("bosslvl",on); bossBgEl.classList.toggle("on",on);
+  if(was!==on){ try{ placeRail(); }catch(e){} }
+  if(!on) return;
+  const B=bossNow(), t=now/1000, ph=bossPhase();
+  const P=Math.max(2,Math.min(8,Math.round(Math.min(innerHeight*.58/B.h,innerWidth*(innerWidth<760?.95:.6)/B.w))));
+  const W=Math.ceil(innerWidth/P), H=Math.ceil(innerHeight/P);
+  if(BGS.W!==W||BGS.H!==H||BGS.P!==P){ bossBgEl.width=W; bossBgEl.height=H; BGS.W=W; BGS.H=H; BGS.P=P; BGS.img=bossBgEl.getContext("2d").createImageData(W,H); bossBgEl.style.width=W*P+"px"; bossBgEl.style.height=H*P+"px";
+    BGS.noise=new Float32Array(W*H); for(let i=0;i<W*H;i++) BGS.noise[i]=bhs(i%W,(i/W)|0); }
+  if(BGS.offId!==B.id){ BGS.off=document.createElement("canvas"); BGS.off.width=B.w; BGS.off.height=B.h; BGS.offId=B.id; }
+  const x=bossBgEl.getContext("2d"), d=BGS.img.data;
+  const c0=[10,7,16], c1=hex3(B.dk), c2=hex3(ph===2?"#5a0f12":B.dk).map((v,i)=>Math.min(255,v*1.6+12)), acc=hex3(ph===2?"#ff3b1a":B.acc);
+  const tr=$("table").getBoundingClientRect(), tw=tr.width/P;
+  const bw=B.w, bh=B.h, sr=$("seats").getBoundingClientRect();
+  const cx=(tr.left+tr.width/2)/P, by=Math.round(Math.max(sr.top/P-6,2)), cy=by+bh*.4;
+  for(let j=0;j<H;j++) for(let i=0;i<W;i++){
+    const dx=i-cx, dy=(j-cy)*1.2, dd=Math.sqrt(dx*dx+dy*dy), an=Math.atan2(dy,dx), r=BGS.noise[j*W+i];
+    const v=Math.sin(an*3+dd*.16-t*.7);
+    let c=c0; if(v>.5&&r<.55) c=c1; if(v>.82&&r<.6) c=c2;
+    const vig=Math.min(1,Math.max(.35,1.15-Math.hypot(i/W-.5,j/H-.45)*1.3)), k=(j*W+i)*4;
+    const glow=Math.max(0,1-dd/(Math.min(W,H)*.55))*.18;
+    d[k]=c[0]*vig+acc[0]*glow; d[k+1]=c[1]*vig+acc[1]*glow; d[k+2]=c[2]*vig+acc[2]*glow; d[k+3]=255; }
+  x.putImageData(BGS.img,0,0);
+  const g=PG(x,W,H);
+  bossScreenFx(g,B,t,cx,cy,W,H,ph);
+  const o=BGS.off, ox=o.getContext("2d"); ox.clearRect(0,0,B.w,B.h);
+  B.draw(PG(ox,B.w,B.h),t,{phase:ph,fx:Date.now()<bossFxUntil,n:chain.length,lim:shortLimit(),marks:B.id==="contador"&&P[0]?[...(P[0].bossMarks||[])]:[]});
+  x.imageSmoothingEnabled=false; x.drawImage(o,Math.round(cx-bw/2),by,bw,bh);
+  if(ph===2){ x.fillStyle="rgba(255,30,20,.08)"; x.fillRect(0,0,W,H); }
+}
+let bossScrLast=0;
+(function bossScrLoop(now){ if(now-bossScrLast>90){ bossScrLast=now; try{ bossScreenFrame(now); }catch(e){} } requestAnimationFrame(bossScrLoop); })(0);
 
 // ---------- poderes ----------
 function bossOnLevelStart(){ const B=bossNow(); if(!B) return; const b=bossIdx(); if(P[b]) P[b].name=B.n; bossPhaseShown=bossPhase(); }
@@ -3050,7 +3132,7 @@ function renderSeats(){
     const tk=talk[i]&&talk[i].until>Date.now()?`<span class="bubble">${talk[i].t}</span>`:"";
     const lacks=has("gemeos")&&p.lacks.size?`<span class="lacks">sem: ${[...p.lacks].sort().join(" ")}</span>`:"";
     d.innerHTML=`<div class="seat-id"><span class="av" style="--c:${AV_COL[(i-1)%3]}">${p.name[0]}</span><span class="nm"><b>${p.name}</b><small>${NET.on?(ally?"parceiro":p.bot?"bot":"online"):SKILL_N[p.skill]} · ${p.score} pts${!NET.on&&has("calc")&&mode==="play"?` · mão ${handPipsOf(i)}`:""}</small>${lacks}</span><span class="cnt">${p.hand.length}</span></div><div class="seat-hand">${backsHTML(p,i)}</div>${tk}${p.skip?`<span class="skipb">⏭ ${p.skip}</span>`:""}`;
-    if(!NET.on&&i===bossIdx()&&bossNow()&&mode==="play"){ const B=bossNow(); if(bossCv.width!==B.w||bossCv.height!==B.h){ bossCv.width=B.w; bossCv.height=B.h; bossDrawn=null; } d.classList.add("bossseat"); d.prepend(bossEl); }
+    if(!NET.on&&i===bossIdx()&&bossNow()&&mode==="play"){ const B=bossNow(); if(bossCv.width!==B.w||bossCv.height!==B.h){ bossCv.width=B.w; bossCv.height=B.h; bossDrawn=null; } d.classList.add("bossseat"); d.classList.toggle("p2",bossPhase()===2); }
     wrap.appendChild(d);
   });
 }
