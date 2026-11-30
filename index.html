@@ -1462,6 +1462,25 @@ small.lockmsg{display:block;font-size:12px;color:var(--gold);margin-top:6px}
 .dl-h b{display:block;font-size:17px;color:var(--gold)}.dl-h small{font-size:13px;color:var(--muted)}
 .dl-r{margin:0;font-size:14px}.dl-r b{color:var(--gold)}
 .dl-b{display:flex;gap:8px}.dl-b .btn{flex:1;font-size:17px;padding:10px;background:var(--orange)}.dl-b .btn.alt{background:var(--purple)}
+
+/* ===== 1×3 no computador: bots em pé dos lados da mesa, coringas embaixo do painel ===== */
+@media (min-width:760px){
+  body.lay3 #game{grid-template-columns:clamp(220px,24vw,270px) minmax(0,1fr) 0}
+  body.lay3 .rail.horiz{flex-direction:row;align-items:stretch;gap:0}
+  body.lay3 .rail.horiz .moneybox{display:none}
+  body.lay3 .rail.horiz .stackbar{flex:1;width:auto;flex-direction:column;align-items:center;gap:6px;padding:6px 8px 8px}
+  body.lay3 .rail.horiz .rackhd{flex-direction:row;gap:8px;border-bottom:0;padding:0;width:auto}
+  body.lay3 .rail.horiz .stackbar #jokers{flex-direction:row;display:flex;justify-content:center}
+  body.widegame.lay3 .opps.m3 .pos-l,body.widegame.lay3 .opps.m3 .pos-r{position:absolute;top:calc(100% + 18px);width:124px;margin:0;display:flex;flex-direction:column;align-items:center;gap:8px}
+  body.widegame.lay3 .opps.m3 .pos-l{right:calc(100% + 12px)}
+  body.widegame.lay3 .opps.m3 .pos-r{left:calc(100% + 12px)}
+  body.widegame.lay3 .opps.m3 .pos-l .seat-hand,body.widegame.lay3 .opps.m3 .pos-r .seat-hand{transform:none!important;display:flex;flex-direction:column;flex-wrap:wrap!important;align-content:center;justify-content:flex-start!important;max-height:calc(var(--tw,420px) - 80px);height:auto;max-width:none!important;gap:4px!important}
+  body.widegame.lay3 .opps.m3 .pos-l .tile.opp,body.widegame.lay3 .opps.m3 .pos-r .tile.opp{width:40px!important;height:22px!important;margin:0!important;flex-direction:row;border-width:2px;border-radius:5px}
+  body.widegame.lay3 .opps.m3 .pos-l .tile.opp i,body.widegame.lay3 .opps.m3 .pos-r .tile.opp i{margin:0 2px!important}
+  body.widegame.lay3 .opps.m3 .pos-l .nm small,body.widegame.lay3 .opps.m3 .pos-r .nm small{display:none}
+  body.widegame.lay3 .opps.m3 .pos-l .seat-id,body.widegame.lay3 .opps.m3 .pos-r .seat-id{max-width:156px;white-space:nowrap}
+}
+#jpop.above::before,#jpop.above::after{display:none}
 </style>
 </head>
 <body>
@@ -2183,7 +2202,9 @@ function showPop(i,pinned){
   p.classList.remove("hidden");
   const r=slot.getBoundingClientRect(), ph=p.offsetHeight||90, pw=p.offsetWidth||230;
   const top=Math.max(8,Math.min(window.innerHeight-ph-8,r.top+r.height/2-ph/2));
-  p.style.left=Math.max(8,r.left-pw-12)+"px"; p.style.top=top+"px";
+  const above=!!slot.closest(".rail.horiz"); p.classList.toggle("above",above);
+  if(above){ p.style.left=Math.max(8,Math.min(window.innerWidth-pw-8,r.left+r.width/2-pw/2))+"px"; p.style.top=Math.max(8,r.top-ph-14)+"px"; }
+  else { p.style.left=Math.max(8,r.left-pw-12)+"px"; p.style.top=top+"px"; }
   p.style.setProperty("--ay",Math.max(10,Math.min(ph-26,r.top+r.height/2-top-8))+"px");
   const ub=$("usej"); if(ub) ub.onclick=e=>{ e.stopPropagation(); useJoker(j); };
   const sb=$("sellb"); if(sb&&!sb.classList.contains("usej")) sb.onclick=e=>{ e.stopPropagation(); coins+=sell(j); jokers.splice(i,1); jSel=null; hidePop(); sfx.uns(); render(); };
@@ -3828,22 +3849,30 @@ function placeRail(){
     const main=document.querySelector("#game .main"), hr=document.querySelector(".handrow");
     if(hr){ hr.classList.remove("stack"); if(hr.offsetHeight>150) hr.classList.add("stack"); }
     document.body.classList.add("widegame");
-    const cw0=main?main.clientWidth:600, fits=gameMode===3&&cw0-90-2*204>=360;
+    // 1×3: os dois bots dos lados ficam em pé ao lado da mesa e os coringas descem para baixo do painel
+    const hud=document.querySelector("#game>.hud"), hr0=hud?hud.getBoundingClientRect():null;
+    const lay3=gameMode===3&&!!hr0&&hr0.width>0;
+    document.body.classList.toggle("lay3",lay3);
+    const cw0=main?main.clientWidth:600, fits=lay3||(gameMode===3&&cw0-90-2*204>=360);
     document.body.classList.toggle("sideseats",fits);
-    const side=fits?204:0;
+    const side=lay3?142:fits?204:0;
     const cw=cw0, hh=hr?hr.offsetHeight:110, op=$("seats"), oh=op?op.offsetHeight+10:0;
-    const w=Math.round(Math.max(300,Math.min(cw-90-2*side,window.innerHeight-hh-oh-46,640))), h=w;
+    const w=Math.round(Math.max(300,Math.min(cw-(lay3?0:90)-2*side,window.innerHeight-hh-oh-46,640))), h=w;
+    if(op) op.style.setProperty("--tw",w+"px");
     if(op) op.style.width=(fits||gameMode!==3?w:Math.min(cw0,Math.max(w,540)))+"px";
     bw.style.setProperty("width",w+"px","important"); bw.style.setProperty("height",h+"px","important");
     const r=bw.getBoundingClientRect(); if(!r.width) return;
-    const sh=Math.max(24,Math.min(62,Math.floor((r.height-116)/slotsN()-6)));
+    const sh=lay3?Math.max(28,Math.min(60,Math.floor(((hr0.width-24)/slotsN()-6)/.82),window.innerHeight-hr0.bottom-66)):Math.max(24,Math.min(62,Math.floor((r.height-116)/slotsN()-6)));
     rail.style.setProperty("--sh",sh+"px"); rail.style.setProperty("--sk",(sh/62).toFixed(3)); rail.style.setProperty("--sg",(sh<46?5:8)+"px");
     rail.classList.add("glued");
     const mg=$("msg"); if(mg){ mg.style.maxWidth=(r.width-24)+"px"; const op=(mg.offsetParent||document.body).getBoundingClientRect(); mg.style.top=Math.round(r.bottom-op.top-58)+"px"; }
-    rail.style.left=(r.right+16+side+window.scrollX)+"px"; rail.style.top=(r.top+window.scrollY)+"px";
+    rail.classList.toggle("horiz",lay3);
+    if(lay3){ const hr1=hud.getBoundingClientRect(), rh=rail.offsetHeight; let top=window.innerHeight-rh-14; if(top<hr1.bottom+12) top=hr1.bottom+12;
+      rail.style.left=(hr1.left+window.scrollX)+"px"; rail.style.top=(top+window.scrollY)+"px"; rail.style.width=hr1.width+"px"; }
+    else { rail.style.width=""; rail.style.left=(r.right+16+side+window.scrollX)+"px"; rail.style.top=(r.top+window.scrollY)+"px"; }
   } else {
-    document.body.classList.remove("widegame","sideseats");
-    rail.classList.remove("glued","compact"); rail.style.left=""; rail.style.top="";
+    document.body.classList.remove("widegame","sideseats","lay3");
+    rail.classList.remove("glued","compact","horiz"); rail.style.left=""; rail.style.top=""; rail.style.width="";
     bw.style.removeProperty("width"); bw.style.removeProperty("height"); if($("seats")) $("seats").style.width="";
     const mg=$("msg"); if(mg){ mg.style.maxWidth=""; mg.style.top=""; }
   }
