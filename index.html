@@ -2427,7 +2427,9 @@ function spotsFor(side){
   const A=arms[side], occ=occupied();
   // ordem = preferência dos bots: na horizontal segue reto; na vertical volta para dentro (serpentina)
   const back=-(A.px||1);
-  const dirs=A.dx?[["s",A.dx,0],["t",0,A.vd],["t2",0,-A.vd]]:A.cross?[["s",0,A.dy],["t",back,0],["t2",-back,0]]:[["t",back,0],["s",0,A.dy],["t2",-back,0]];
+  // na vertical, sobe pelo menos 2 pedras antes de voltar: a curva fica aberta, sem grudar uma fileira na outra
+  let vrun=0; for(let i=plays.length-1;i>=0;i--){ const pl=plays[i]; if(pl.side!==side) continue; if(pl.rec&&pl.rec.o==="v"&&!pl.rec.cross) vrun++; else break; }
+  const dirs=A.dx?[["s",A.dx,0],["t",0,A.vd],["t2",0,-A.vd]]:A.cross?[["s",0,A.dy],["t",back,0],["t2",-back,0]]:vrun<2&&inMesa(A.hx,A.hy+A.dy*4)?[["s",0,A.dy],["t",back,0],["t2",-back,0]]:[["t",back,0],["s",0,A.dy],["t2",-back,0]];
   // curva em "L": a metade que encosta fica logo depois da ponta e a pedra vira para o lado.
   // "lateral" (fica do lado da última metade) só entra quando o L não cabe.
   const mk=([k,dx,dy],lat)=>{ const a=lat?[A.hx+dx,A.hy+dy]:[A.hx+A.dx,A.hy+A.dy], b=[a[0]+dx,a[1]+dy];
