@@ -2427,9 +2427,7 @@ function spotsFor(side){
   const A=arms[side], occ=occupied();
   // ordem = preferência dos bots: na horizontal segue reto; na vertical volta para dentro (serpentina)
   const back=-(A.px||1);
-  // na vertical, sobe pelo menos 2 pedras antes de voltar: a curva fica aberta, sem grudar uma fileira na outra
-  let vrun=0; for(let i=plays.length-1;i>=0;i--){ const pl=plays[i]; if(pl.side!==side) continue; if(pl.rec&&pl.rec.o==="v"&&!pl.rec.cross) vrun++; else break; }
-  const dirs=A.dx?[["s",A.dx,0],["t",0,A.vd],["t2",0,-A.vd]]:A.cross?[["s",0,A.dy],["t",back,0],["t2",-back,0]]:vrun<2&&inMesa(A.hx,A.hy+A.dy*4)?[["s",0,A.dy],["t",back,0],["t2",-back,0]]:[["t",back,0],["s",0,A.dy],["t2",-back,0]];
+  const dirs=A.dx?[["s",A.dx,0],["t",0,A.vd],["t2",0,-A.vd]]:A.cross?[["s",0,A.dy],["t",back,0],["t2",-back,0]]:[["t",back,0],["s",0,A.dy],["t2",-back,0]];
   // curva em "L": a metade que encosta fica logo depois da ponta e a pedra vira para o lado.
   // "lateral" (fica do lado da última metade) só entra quando o L não cabe.
   const mk=([k,dx,dy],lat)=>{ const a=lat?[A.hx+dx,A.hy+dy]:[A.hx+A.dx,A.hy+A.dy], b=[a[0]+dx,a[1]+dy];
@@ -2461,8 +2459,8 @@ function spotsFor(side){
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const k=(x+dx)+","+(y+dy); if(!seen.has(k)&&Math.abs(x+dx-TW/2)<=TW&&Math.abs(y+dy)<=TW){ seen.add(k); q.push([x+dx,y+dy]); } } }
     ok=[all[0]];
   }
-  // como no dominó de mesa: a fileira segue reta e só dobra quando chega na borda (uma opção por ponta)
-  return ok.slice(0,1);
+  // você escolhe para onde a fileira vai: seguir reto ou virar para um dos lados (os bots usam a primeira opção)
+  return ok;
 }
 // posição padrão (bots e quando não se escolhe): a primeira opção livre, na ordem de preferência
 function nextSpot(side){ return spotsFor(side)[0]; }
