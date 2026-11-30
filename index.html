@@ -1481,6 +1481,17 @@ small.lockmsg{display:block;font-size:12px;color:var(--gold);margin-top:6px}
   body.widegame.lay3 .opps.m3 .pos-l .seat-id,body.widegame.lay3 .opps.m3 .pos-r .seat-id{max-width:156px;white-space:nowrap}
 }
 #jpop.above::before,#jpop.above::after{display:none}
+
+/* ===== pedras dos bots em 3D: dá para ver a face, o topo e a lateral (meio de cima) ===== */
+#seats .opp-seat .tile.opp{--dx:0;--u:1.15px;--e1:color-mix(in srgb,var(--bk2,#1b2244) 78%,#000);--e2:#cdbf9f;--e3:#a8996f;
+  box-shadow:calc(var(--dx)*var(--u)*1) calc(var(--u)*-1) 0 var(--e1),calc(var(--dx)*var(--u)*2) calc(var(--u)*-2) 0 var(--e1),calc(var(--dx)*var(--u)*3) calc(var(--u)*-3) 0 var(--e1),calc(var(--dx)*var(--u)*3.6) calc(var(--u)*-3.6) 0 var(--e3),calc(var(--dx)*var(--u)*4.4) calc(var(--u)*-4.4) 0 var(--e2),calc(var(--dx)*var(--u)*5.2) calc(var(--u)*-5.2) 0 var(--e2),calc(var(--dx)*var(--u)*6) calc(var(--u)*-6) 0 var(--e2),calc(var(--dx)*var(--u)*6.8) calc(var(--u)*-6.8) 0 rgba(0,0,0,.5),0 5px 7px rgba(0,0,0,.45)!important}
+#seats .opp-seat .tile.opp:not(.back){--e1:#b9ab88;--e2:color-mix(in srgb,var(--bk2,#1b2244) 78%,#000);--e3:#6b5f45}
+#seats .pos-l .tile.opp{--dx:1}
+#seats .pos-r .tile.opp{--dx:-1}
+#seats .opp-seat .seat-hand{padding-top:9px!important}
+body.widegame.lay3 .opps.m3 .pos-l .seat-hand,body.widegame.lay3 .opps.m3 .pos-r .seat-hand{gap:8px!important}
+body.widegame.lay3 .opps.m3 .pos-l .tile.opp,body.widegame.lay3 .opps.m3 .pos-r .tile.opp{--u:.8px}
+@media (max-width:759px){#seats .opp-seat .tile.opp{--u:.75px} .opps.m3 .opp-seat .tile.opp{--u:.5px}}
 </style>
 </head>
 <body>
@@ -3576,6 +3587,9 @@ function renderSeats(){
     if(!NET.on&&i===bossIdx()&&bossNow()&&mode==="play"){ const B=bossNow(); if(bossCv.width!==B.w||bossCv.height!==B.h){ bossCv.width=B.w; bossCv.height=B.h; bossDrawn=null; } d.classList.add("bossseat"); d.classList.toggle("p2",bossPhase()===2); }
     wrap.appendChild(d);
   });
+  // perspectiva da fileira de cima: as pedras da esquerda mostram a lateral direita e vice-versa
+  wrap.querySelectorAll(".pos-t .seat-hand").forEach(h=>{ const ts=[...h.querySelectorAll(".tile.opp")], m=(ts.length-1)/2||1;
+    ts.forEach((t,k)=>t.style.setProperty("--dx",((m-k)/m*.9).toFixed(2))); });
 }
 function render(fromPlay){
   _rendHook();
