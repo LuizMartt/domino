@@ -1503,15 +1503,16 @@ body:not(.widegame) #seats .opps.m3 .pos-l .tile.opp,body:not(.widegame) #seats 
 .mesa3d #seats,.mesa3d .opp-seat{transform-style:preserve-3d}
 .mesa3d-out,.mesa3d{pointer-events:none}
 .mesa3d>#seats,.mesa3d>.boardwrap,.mesa3d-out>#handend{pointer-events:auto}
-.mesa3d .boardwrap{transform-style:preserve-3d;box-shadow:0 0 0 3px var(--edge),0 0 0 6px var(--gold),0 0 0 9px var(--edge),0 26px 0 9px #5e3016,0 26px 0 11px #3e1e0c,0 34px 26px 6px rgba(0,0,0,.45)!important}
+.mesa3d .boardwrap{transform-style:preserve-3d;box-shadow:0 0 0 3px var(--edge),0 0 0 6px var(--gold),0 0 0 9px var(--edge),0 14px 0 9px #5e3016,0 14px 0 11px #3e1e0c,0 22px 22px 6px rgba(0,0,0,.45)!important}
 /* espessura da mesa: a borda de madeira aparece embaixo, no mesmo plano (acompanha o tamanho da mesa) */
 
-/* bots: ficam em pé na beira da mesa, de frente para você */
-.mesa3d .opp-seat{transform-origin:50% 100%;transform:rotateX(calc(-1 * var(--tilt)))}
-.mesa3d .opp-seat.pos-t .seat-hand{transform:none!important}
-/* 1×3 no computador: os bots dos lados têm as pedras deitadas na mesa, só o nome fica em pé */
-body.widegame.lay3 .mesa3d .opp-seat.pos-l,body.widegame.lay3 .mesa3d .opp-seat.pos-r{transform:none}
-body.widegame.lay3 .mesa3d .pos-l .seat-id,body.widegame.lay3 .mesa3d .pos-r .seat-id{transform-origin:50% 100%;transform:rotateX(calc(-1 * var(--tilt)))}
+/* bots: as pedras ficam deitadas na mesa, na mesma perspectiva; só o nome fica em pé */
+.mesa3d .opp-seat{transform:none}
+.mesa3d .opp-seat .seat-hand{transform:none!important}
+.mesa3d .opp-seat .seat-id{transform-origin:50% 100%;transform:rotateX(calc(-1 * var(--tilt)))}
+.mesa3d #seats .opp-seat .tile.opp{box-shadow:0 3px 0 #cdbf9f,0 5px 0 #8a7a52,0 7px 6px rgba(0,0,0,.35)!important}
+#game #hand{transform:perspective(1100px) rotateX(calc(var(--tilt3d,30deg) * .55));transform-origin:50% 0}
+@media (max-width:759px){ #game #hand{--tilt3d:24deg} }
 @media (max-width:759px){ .mesa3d-out{--tilt:24deg;perspective:1100px;margin-bottom:18px} }
 </style>
 </head>
@@ -3892,17 +3893,17 @@ function placeRail(){
     document.body.classList.toggle("sideseats",fits);
     const side=lay3?142:fits?204:0;
     const cw=cw0, hh=hr?hr.offsetHeight:110, op=$("seats"), oh=op?op.offsetHeight+10:0;
-    const w=Math.round(Math.max(300,Math.min(cw-(lay3?0:90)-2*side,window.innerHeight-hh-oh-46,640))), h=w;
+    const w=Math.round(Math.max(300,Math.min(cw-90-2*side,window.innerHeight-hh-oh-46,640))), h=w;
     if(op) op.style.setProperty("--tw",w+"px");
     if(op) op.style.width=(fits||gameMode!==3?w:Math.min(cw0,Math.max(w,540)))+"px";
     bw.style.setProperty("width",w+"px","important"); bw.style.setProperty("height",h+"px","important");
     const r=bw.getBoundingClientRect(); if(!r.width) return;
-    const sh=lay3?Math.max(28,Math.min(60,Math.floor(((hr0.width-24)/slotsN()-6)/.82),window.innerHeight-hr0.bottom-66)):Math.max(24,Math.min(62,Math.floor((r.height-116)/slotsN()-6)));
+    const sh=false?Math.max(28,Math.min(60,Math.floor(((hr0.width-24)/slotsN()-6)/.82),window.innerHeight-hr0.bottom-66)):Math.max(24,Math.min(62,Math.floor((r.height-116)/slotsN()-6)));
     rail.style.setProperty("--sh",sh+"px"); rail.style.setProperty("--sk",(sh/62).toFixed(3)); rail.style.setProperty("--sg",(sh<46?5:8)+"px");
     rail.classList.add("glued");
     const mg=$("msg"); if(mg){ mg.style.maxWidth=(r.width-24)+"px"; const op=(mg.offsetParent||document.body).getBoundingClientRect(); mg.style.top=Math.round(r.bottom-op.top-58)+"px"; }
-    rail.classList.toggle("horiz",lay3);
-    if(lay3){ const hr1=hud.getBoundingClientRect(), rh=rail.offsetHeight; let top=window.innerHeight-rh-14; if(top<hr1.bottom+12) top=hr1.bottom+12;
+    rail.classList.toggle("horiz",false);
+    if(false){ const hr1=hud.getBoundingClientRect(), rh=rail.offsetHeight; let top=window.innerHeight-rh-14; if(top<hr1.bottom+12) top=hr1.bottom+12;
       rail.style.left=(hr1.left+window.scrollX)+"px"; rail.style.top=(top+window.scrollY)+"px"; rail.style.width=hr1.width+"px"; }
     else { rail.style.width=""; rail.style.left=(r.right+16+side+window.scrollX)+"px"; rail.style.top=(r.top+window.scrollY)+"px"; }
   } else {
