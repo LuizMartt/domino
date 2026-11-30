@@ -4173,7 +4173,7 @@ function snapFor(e){
   const E=NET.end, me=P[e], peek=Date.now()<(me.peekUntil||0);
   const s={t:"state",hn:handNo,turn:V(turn),done,busy:busy||turn!==e,TW,arms,bankN:bank.length,
     chain:chain.map(r=>({cells:r.cells,vals:r.vals,o:r.o,t:r.t,wild:!!r.wild,cross:!!r.cross,res:r.res||null,owner:V(r.owner),last:!!(plays.length&&plays[plays.length-1].rec===r)})),
-    P:Array.from({length:N},(_,k)=>{ const p=P[R(k)], rv=me.rev&&me.rev[R(k)]; return {name:k===0?"Você":p.real||p.name,bot:!!p.bot,n:p.hand.length,hand:(k===0||done||peek)?p.hand:null,rev:k>0&&rv?rv:null,score:p.score,rw:p.rw||0,skip:p.skip||0,lacks:[...p.lacks]}; }),
+    P:Array.from({length:N},(_,k)=>{ const p=P[R(k)], rv=me.rev&&me.rev[R(k)]; return {name:k===0?"Você":p.real||p.name,bot:!!p.bot,n:p.hand.length,hand:(k===0||done||peek)?p.hand:null,rev:k>0&&rv?rv:null,score:p.score,rw:p.rw||0,tb:p.tb||0,skip:p.skip||0,lacks:[...p.lacks]}; }),
     talk:Array.from({length:N},(_,k)=>{ const x=talk[R(k)]; return x&&x.until>Date.now()?{t:x.t,ms:x.until-Date.now()}:null; }),
     end:E&&{...E,winner:V(E.winner),won:rot(E.won),champ:rot(E.champ),rw:rot(E.rw||[]),gain:rot(E.gain||[])},
     info:{mode:NET.mode,target:NET.target,code:NET.code,shop:!!NET.shop,rounds:NET.rounds,round:NET.round},
@@ -4306,7 +4306,7 @@ function clientApply(s){
   const T2=a=>Array.isArray(a)?[num(a[0]),num(a[1])]:[0,0];
   P=(s.P||[]).slice(0,4).map((x,k)=>{ const p={name:k===0?"Você":cleanName(x.name)||"?",bot:!!x.bot,remote:!x.bot,
     hand:x.hand?x.hand.slice(0,30).map(T2):Array.from({length:Math.min(30,num(x.n))},()=>[0,0]),
-    score:num(x.score),rw:num(x.rw),skill:2,skip:num(x.skip),passed:0,lacks:new Set((x.lacks||[]).map(num)),reveal:null};
+    score:num(x.score),rw:num(x.rw),tb:num(x.tb),skill:2,skip:num(x.skip),passed:0,lacks:new Set((x.lacks||[]).map(num)),reveal:null};
     if(!x.hand&&x.rev&&p.hand.length){ p.hand[0]=T2(x.rev); p.reveal=p.hand[0]; }
     return p; });
   if(!P.length) return;
