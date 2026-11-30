@@ -857,7 +857,7 @@ body.no-anim .cell.crk,body.no-anim .pc.shaky{animation:none}
 /* ===================== MESA DE DOMINÓ (v0.5) ===================== */
 .tablewrap{position:relative;width:100%;height:58vh;min-height:320px;padding:8px!important;box-sizing:border-box;border-radius:18px}
 .pc.mt{position:absolute;margin:0!important;grid-row:auto;grid-column:auto;box-sizing:border-box}
-.pc.mt .hf{font-size:calc(var(--s)*.7)!important;font-weight:600!important}
+.pc.mt .hf{font-size:calc(var(--s)*.5)!important;font-weight:600!important}
 .pc.mt .hf .pg{width:66%}
 .pc.mt.h .sp{margin:calc(var(--s)*.14) 0!important}
 .pc.mt.v .sp{margin:0 calc(var(--s)*.14)!important}
@@ -1186,7 +1186,7 @@ body.widegame.sideseats .opps.m3 .tile.opp i{margin:2px 0}
 
 /* pedra voando até a mesa e assentando */
 .pc.mt.flying{box-shadow:0 18px 22px rgba(0,0,0,.45)!important}
-.pc.mt.flying .hf{font-size:calc(var(--s)*.7)!important}
+.pc.mt.flying .hf{font-size:calc(var(--s)*.5)!important}
 .pc.mt.land{animation:landsq .14s ease-out}
 @keyframes landsq{0%{transform:scale(1.08,.9)}55%{transform:scale(.97,1.04)}100%{transform:none}}
 .landring{position:absolute;pointer-events:none;border-radius:10px;border:3px solid rgba(255,244,214,.85);box-sizing:border-box;z-index:1;animation:lring .34s ease-out forwards}
@@ -2693,7 +2693,7 @@ function mtEl(rec,g,cls){
   const xs=rec.cells.map(c=>c[0]), ys=rec.cells.map(c=>c[1]);
   const d=document.createElement("div"), S=skinOf(cfg.skin);
   d.className=`pc mt ${rec.o==="h"?"h":"v"} sk-${S.id}${S.mode==="pips"?" pips":""}${cls?" "+cls:""}${rec.wild?" wild":""}`;
-  const gp=Math.max(1,g.s*.05);
+  const gp=Math.max(1,g.s*.02);   // folga menor: a pedra fica mais grossa
   d.style.left=(g.ox+Math.min(...xs)*g.s+gp)+"px"; d.style.top=(g.oy+Math.min(...ys)*g.s+gp)+"px";
   d.style.width=((rec.o==="h"?2:1)*g.s-2*gp)+"px"; d.style.height=((rec.o==="h"?1:2)*g.s-2*gp)+"px";
   d.style.setProperty("--s",g.s+"px");
