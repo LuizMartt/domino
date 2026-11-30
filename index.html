@@ -1516,6 +1516,10 @@ body:not(.widegame) #seats .opps.m3 .pos-l .tile.opp,body:not(.widegame) #seats 
 #game #hand{transform:perspective(1100px) rotateX(calc(var(--tilt3d,45deg) * .55));transform-origin:50% 0}
 @media (max-width:759px){ #game #hand{--tilt3d:38deg} }
 @media (max-width:759px){ .mesa3d-out{--tilt:38deg;perspective:1100px;margin-bottom:18px} }
+
+/* 1×3: o painel da esquerda deixa lugar para os coringas embaixo, dentro da tela */
+@media (min-width:760px){ body.lay3 #game>.hud.hud2{max-height:none;overflow:visible} }
+body.widegame.ingame main{padding-bottom:4px!important}
 </style>
 </head>
 <body>
@@ -3905,11 +3909,15 @@ function placeRail(){
     rail.classList.add("glued");
     const mg=$("msg"); if(mg){ mg.style.maxWidth=(r.width-24)+"px"; const op=(mg.offsetParent||document.body).getBoundingClientRect(); mg.style.top=Math.round(r.bottom-op.top-58)+"px"; }
     rail.classList.toggle("horiz",lay3);
-    if(lay3){ const hr1=hud.getBoundingClientRect(), rh=rail.offsetHeight; let top=window.innerHeight-rh-14; if(top<hr1.bottom+12) top=hr1.bottom+12;
+    if(lay3){ const rh0=rail.offsetHeight;
+      // tela baixa: o painel encolhe por inteiro (sem esconder nada) para os coringas caberem embaixo
+      hud.style.zoom=""; const nat=hud.offsetHeight, avail=window.innerHeight-12-14-(rh0||90)-14;
+      if(nat>avail&&nat>0) hud.style.zoom=Math.max(.62,avail/nat).toFixed(3);
+      const hr1=hud.getBoundingClientRect(), rh=rail.offsetHeight; let top=window.innerHeight-rh-14; if(top<hr1.bottom+12) top=hr1.bottom+12;
       rail.style.left=(hr1.left+window.scrollX)+"px"; rail.style.top=(top+window.scrollY)+"px"; rail.style.width=hr1.width+"px"; }
     else { rail.style.width=""; rail.style.left=(r.right+16+side+window.scrollX)+"px"; rail.style.top=(r.top+window.scrollY)+"px"; }
   } else {
-    document.body.classList.remove("widegame","sideseats","lay3");
+    document.body.classList.remove("widegame","sideseats","lay3"); { const hd=document.querySelector("#game>.hud"); if(hd) hd.style.zoom=""; }
     rail.classList.remove("glued","compact","horiz"); rail.style.left=""; rail.style.top=""; rail.style.width="";
     bw.style.removeProperty("width"); bw.style.removeProperty("height"); if($("seats")) $("seats").style.width="";
     const mg=$("msg"); if(mg){ mg.style.maxWidth=""; mg.style.top=""; }
