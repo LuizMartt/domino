@@ -1498,14 +1498,13 @@ body.widegame.lay3 .opps.m3 .pos-l .tile.opp,body.widegame.lay3 .opps.m3 .pos-r 
 body:not(.widegame) #seats .opps.m3 .pos-l .tile.opp,body:not(.widegame) #seats .opps.m3 .pos-r .tile.opp,body:not(.widegame) .opps.m3 .pos-l .tile.opp,body:not(.widegame) .opps.m3 .pos-r .tile.opp{width:auto!important;aspect-ratio:1/2.2}
 
 /* ===== mesa em perspectiva (desenho do Luiz): a mesa e os bots formam uma peça só, inclinada; sua mão fica de pé embaixo ===== */
-.mesa3d-out{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;perspective:1500px;perspective-origin:50% 20%;--tilt:30deg;margin-bottom:26px}
+.mesa3d-out{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;perspective:1500px;perspective-origin:50% 20%;--tilt:30deg;margin-bottom:22px}
 .mesa3d{display:flex;flex-direction:column;align-items:center;width:100%;transform-style:preserve-3d;transform:rotateX(var(--tilt));transform-origin:50% 100%}
 .mesa3d #seats,.mesa3d .opp-seat{transform-style:preserve-3d}
 .mesa3d-out,.mesa3d{pointer-events:none}
 .mesa3d>#seats,.mesa3d>.boardwrap,.mesa3d-out>#handend{pointer-events:auto}
-.mesa3d .boardwrap{transform-style:preserve-3d;box-shadow:0 0 0 3px var(--edge),0 0 0 6px var(--gold),0 0 0 9px var(--edge)!important}
-/* espessura da mesa: a borda de madeira da frente, em pé */
-.mesa3d .boardwrap::after{content:"";position:absolute;left:-9px;right:-9px;top:calc(100% + 9px);height:110px;border-radius:0 0 14px 14px;background:linear-gradient(180deg,#7a4220,#5a2e14 55%,#3e1e0c);box-shadow:inset 0 2px 0 rgba(255,220,170,.25),0 18px 26px rgba(0,0,0,.45);transform-origin:50% 0;transform:rotateX(90deg);pointer-events:none}
+.mesa3d .boardwrap{transform-style:preserve-3d;box-shadow:0 0 0 3px var(--edge),0 0 0 6px var(--gold),0 0 0 9px var(--edge),0 26px 0 9px #5e3016,0 26px 0 11px #3e1e0c,0 34px 26px 6px rgba(0,0,0,.45)!important}
+/* espessura da mesa: a borda de madeira aparece embaixo, no mesmo plano (acompanha o tamanho da mesa) */
 
 /* bots: ficam em pé na beira da mesa, de frente para você */
 .mesa3d .opp-seat{transform-origin:50% 100%;transform:rotateX(calc(-1 * var(--tilt)))}
