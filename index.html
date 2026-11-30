@@ -1292,6 +1292,55 @@ input,textarea{-webkit-user-select:text;user-select:text}
 .shelf{position:relative;z-index:55}
 #jpop{z-index:70}
 .flyj{z-index:120}
+
+/* ===== leitura da mesa ===== */
+/* xadrez mais suave: a pedra se destaca do fundo (as cores do tema continuam) */
+#table{background-image:linear-gradient(color-mix(in srgb,color-mix(in srgb,var(--sq1,#c9d5ee),var(--sq2,#7a90c4)) 52%,transparent) 0 0),conic-gradient(var(--sq1,#c9d5ee) 25%,var(--sq2,#7a90c4) 0 50%,var(--sq1,#c9d5ee) 0 75%,var(--sq2,#7a90c4) 0)}
+/* cor de quem jogou: um filete na base da pedra */
+.pc.mt.own::after{content:"";position:absolute;left:max(2px,calc(var(--s)*.08));top:max(2px,calc(var(--s)*.08));width:max(4px,calc(var(--s)*.16));height:max(4px,calc(var(--s)*.16));border-radius:50%;background:var(--own);box-shadow:0 0 0 1px rgba(0,0,0,.35);pointer-events:none}
+/* última jogada: contorno na cor de quem jogou */
+.pc.mt.last{outline:max(2px,calc(var(--s)*.09)) solid var(--own,#fff);outline-offset:1px;z-index:3}
+.pc.mt.last.new,.pc.mt.last.land{animation:lastin .9s ease-out}
+@keyframes lastin{0%{outline-offset:8px;outline-color:transparent}60%{outline-offset:-1px}100%{outline-offset:1px}}
+/* pontas abertas */
+.endtag.endarrow{width:calc(var(--s)*.62);height:calc(var(--s)*.62);filter:none;z-index:1;transform:translate(-50%,-50%) rotate(var(--rot))}
+.endtag.endarrow i{position:absolute;inset:0;background:rgba(255,255,255,.9);clip-path:polygon(15% 12%,62% 50%,15% 88%,34% 88%,82% 50%,34% 12%);animation:endnudge 1.6s ease-in-out infinite}
+@keyframes endnudge{50%{transform:translateX(18%);opacity:.55}}
+@media (prefers-reduced-motion:reduce){.endtag.endarrow i,.pc.mt.last.new{animation:none}}
+
+/* ===== aviso de coringa do adversário ===== */
+#jkalert{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:radial-gradient(circle at 50% 45%,rgba(20,24,48,.55),rgba(4,6,16,.82));animation:jaIn .2s ease-out;cursor:pointer;-webkit-tap-highlight-color:transparent}
+#jkalert.out{animation:jaOut .25s ease-in forwards}
+@keyframes jaIn{from{opacity:0}}@keyframes jaOut{to{opacity:0}}
+.ja-flash{position:absolute;inset:0;background:#eaf4ff;opacity:0;pointer-events:none;animation:jaFlash .7s ease-out}
+@keyframes jaFlash{0%{opacity:0}8%{opacity:.85}16%{opacity:.1}26%{opacity:.6}100%{opacity:0}}
+.ja-bolt{position:absolute;left:50%;top:0;width:min(150px,30vw);height:auto;transform:translateX(-50%);fill:#fff6b0;filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 26px var(--own));pointer-events:none;animation:jaBolt .9s ease-out forwards}
+@keyframes jaBolt{0%{clip-path:inset(0 0 100% 0);opacity:1}18%{clip-path:inset(0 0 0 0);opacity:1}30%{opacity:.35}40%{opacity:1}100%{opacity:0;clip-path:inset(0 0 0 0)}}
+.ja-card{position:relative;width:min(340px,calc(100vw - 32px));background:var(--cream);color:var(--ink);text-shadow:none;border-radius:16px;border:4px solid var(--own);box-shadow:0 0 0 3px #0e1619,0 0 40px var(--own),0 14px 0 rgba(0,0,0,.35);padding:16px 18px 12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;animation:jaCard .55s cubic-bezier(.2,1.6,.4,1) .12s backwards}
+@keyframes jaCard{from{transform:scale(.4) rotate(-8deg);opacity:0}}
+.ja-who{display:flex;align-items:center;gap:8px;font-size:16px}
+.ja-who .av{width:28px;height:28px;border-radius:7px;background:var(--c);color:#fff;display:grid;place-items:center;font-weight:700;border:2px solid #fff;box-shadow:0 0 0 2px #0e1619;flex:none}
+.ja-j{margin:6px 0 2px;animation:jaShake .45s ease-in-out .25s 2}
+@keyframes jaShake{25%{transform:rotate(-6deg)}75%{transform:rotate(6deg)}}
+.ja-n{font-size:24px;line-height:1.1}
+.ja-d{margin:0;font-size:16px;color:#3e3e38;line-height:1.3}
+.ja-card small{font-size:12px;color:#8a8576;margin-top:4px}
+@media (prefers-reduced-motion:reduce){#jkalert,.ja-flash,.ja-bolt,.ja-card,.ja-j{animation:none}.ja-bolt{opacity:.9}}
+
+/* ===== loja online: quem já deu pronto e quanto tempo falta ===== */
+.rdybox{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:10px;margin:6px 0 4px;background:rgba(0,0,0,.28);border-radius:10px;padding:7px 10px}
+.rdycount,.rdytime{display:flex;flex-direction:column;align-items:center;line-height:1}
+.rdycount span,.rdytime span{font-size:10px!important;letter-spacing:1.5px;text-transform:uppercase;color:var(--muted)}
+.rdycount b{font-size:26px!important;color:var(--green)!important}
+.rdytime b{font-size:24px!important;color:var(--fg)!important;font-variant-numeric:tabular-nums}
+.rdytime.low b{color:var(--red)!important;animation:rdyblink 1s steps(2) infinite}
+@keyframes rdyblink{50%{opacity:.45}}
+.rdyppl{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}
+.rdyppl i{position:relative;width:28px;height:28px;border-radius:50%;border:2px dashed rgba(255,255,255,.35);display:grid;place-items:center;font-style:normal;font-weight:700;color:#08241a;font-size:16px}
+.rdyppl i.ok{border:2px solid #0e1619;background:var(--green);animation:rdypop .35s cubic-bezier(.3,1.6,.5,1)}
+.rdyppl i em{position:absolute;top:100%;left:50%;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--muted);white-space:nowrap;max-width:64px;overflow:hidden;text-overflow:ellipsis;font-weight:400}
+.rdyppl{padding-bottom:12px}
+@keyframes rdypop{from{transform:scale(.4)}}
 </style>
 </head>
 <body>
@@ -2119,7 +2168,9 @@ let lvlUsed={}, loan=false, treasure=false, freeId=null, lossRow=0, pactBreak=fa
 
 let tick=0;
 const SPD=()=>({l:1.7,n:1,r:.45})[cfg.speed]||1;
-function sched(fn,ms){ const k=++tick; setTimeout(()=>{ if(k===tick) fn(); },ms); }
+// enquanto o aviso de coringa está na tela, as jogadas agendadas esperam
+let alertUntil=0;
+function sched(fn,ms){ const k=++tick; const run=()=>{ if(k!==tick) return; const w=alertUntil-Date.now(); if(w>0) setTimeout(run,w+120); else fn(); }; setTimeout(run,ms); }
 function cancelTurns(){ tick++; }
 const target=(r=round)=>{ if(NET.on) return NET.target; const ch=r===round?curCh():(chs[r-1]||{}); const base=gameMode===1?50+10*(r-1):100+20*(r-1); return Math.round(base*(ch.tmul||1)/5)*5; };
 const pips=t=>t[0]<0?0:t[0]+t[1];
@@ -2149,7 +2200,20 @@ function movesFor(pi){
   });
   return out;
 }
-const occupied=()=>{ const o=new Set(); chain.forEach(r=>r.cells.forEach(c=>o.add(c[0]+","+c[1]))); return o; };
+const occupied=()=>{ const o=new Set(); chain.forEach(r=>{ r.cells.forEach(c=>o.add(c[0]+","+c[1])); if(r.res) r.res.forEach(c=>o.add(c[0]+","+c[1])); }); return o; };
+// dupla atravessada (como no dominó de mesa): ocupa 1 casa na fileira e fica em pé, cruzando a linha.
+// Exceção: a dupla que o Mestre de Obras usa para abrir a cruz continua deitada.
+const dblCross=t=>isDbl(t)&&!(!NET.on&&has("obras")&&!crossDone);
+function crossOf(sp,A){
+  if(!sp||sp.dir!=="s"||sp.jump||!A) return null;
+  const a=[A.hx+A.dx,A.hy+A.dy], hor=!!A.dx;
+  const res=hor?[[a[0],a[1]-1],[a[0],a[1]+1]]:[[a[0]-1,a[1]],[a[0]+1,a[1]]];
+  const occ=occupied(), all=[a,...res];
+  if(all.some(c=>occ.has(c[0]+","+c[1]))) return null;
+  if(inMesa(a[0],a[1])&&!res.every(c=>inMesa(c[0],c[1]))) return null;
+  return {cells:[a],res,o:hor?"v":"h",dir:"s",dx:A.dx,dy:A.dy,first:true,cross:true};
+}
+const firstCross=()=>{ const c=TW/2; return {cells:[[c,0]],res:[[c,-1],[c,1]],o:"v",dir:"s",first:true,cross:true}; };
 const inMesa=(x,y)=>x>=0&&x<=TW-1&&y>=-TW/2&&y<=TW/2-1;
 // casas onde a próxima pedra pode ir numa ponta: reto e as duas curvas, sem sair da mesa nem bater em outra pedra
 function spotsFor(side){
@@ -2199,6 +2263,7 @@ function layTile(t,side,owner,opts){
   opts=opts||{};
   if(!chain.length){
     const rec={t:t.slice(),owner,cells:C0(),vals:[t[0],t[1]],o:"h",wild:t[0]<0};
+    if(dblCross(t)){ const f=firstCross(); rec.cells=f.cells; rec.res=f.res; rec.o="v"; rec.cross=true; arms.L.hx=arms.R.hx=f.cells[0][0]; }
     if(rec.wild){ rec.vals=[6,6]; }
     rec.lr=rec.vals.slice(); arms.L.end=rec.vals[0]; arms.R.end=rec.vals[1];
     chain.push(rec); plays.push({rec,side:"C",owner}); return rec;
@@ -2209,11 +2274,13 @@ function layTile(t,side,owner,opts){
   else if(opts.force){ touch=t[0]; open=t[1]; if(t[1]===A.end){touch=t[1];open=t[0];} }
   else if(t[0]===A.end){ touch=t[0]; open=t[1]; } else { touch=t[1]; open=t[0]; }
   const spots=spotsFor(side);
-  const sp=(opts.dir&&spots.find(x=>x.dir===opts.dir))||spots[0];
+  let sp=(opts.dir&&spots.find(x=>x.dir===opts.dir))||spots[0];
+  if(dblCross(t)){ const cx=crossOf(sp,A); if(cx) sp=cx; }
   const rec={cells:sp.cells,vals:sp.first?[touch,open]:[open,touch],o:sp.o,turn:sp.dir!=="s"};
+  if(sp.cross){ rec.cross=true; rec.res=sp.res; }
   {
     if(A.dx&&!sp.dx) A.px=A.dx;                        // lembra de onde veio ao subir/descer
-    A.dx=sp.dx; A.dy=sp.dy; const last=sp.first?sp.cells[1]:sp.cells[0]; A.hx=last[0]; A.hy=last[1];
+    A.dx=sp.dx; A.dy=sp.dy; const last=sp.cross?sp.cells[0]:sp.first?sp.cells[1]:sp.cells[0]; A.hx=last[0]; A.hy=last[1];
   }
   rec.t=t.slice(); rec.owner=owner; rec.wild=t[0]<0; rec.forced=!!opts.force&&touch!==A.end;
   rec.lr=side==="L"?[open,touch]:[touch,open];
@@ -2653,6 +2720,7 @@ function useJoker(j){
       if(n===null){ used[j.id]=false; render(); return; } wantNum=n; msg(`Encomenda: a próxima compra traz um ${n}.`,"ok"); render(); }); }
   else if(j.id==="leque"){ const got=[]; while(got.length<3&&bank.length) got.push(bank.pop());
     pick("Leque","Fique com uma. As outras voltam para o banco.",got.map((t,k)=>({html:tileHTML(t,"big"),val:k})),k=>{
+      if(k===null||k===undefined||!got[k]) k=0;   // fechou sem escolher: fica com a primeira
       got.forEach((t,i)=>{ if(i===k){ hand.push(t); P[0].drew=(P[0].drew||0)+1; } else bank.splice(Math.floor(Math.random()*(bank.length+1)),0,t); });
       sortHand(); msg(`Leque: você ficou com ${got[k].join("|")}.`,"ok"); humanTurnStart(); },false); }
   else if(j.id==="presti"){ const mine=hand[sel], list=bank.map((t,k)=>({t,k})).sort((a,b)=>a.t[0]-b.t[0]||a.t[1]-b.t[1]);
@@ -2681,7 +2749,7 @@ function say(pi,t){ talk[pi]={t,until:Date.now()+1600}; renderSeats(); setTimeou
 // ---------- render ----------
 function tableGeom(){
   const box=$("table"); const W=box.clientWidth, H=box.clientHeight;
-  const cells=[]; chain.forEach(r=>r.cells.forEach(c=>cells.push(c)));
+  const cells=[]; chain.forEach(r=>{ r.cells.forEach(c=>cells.push(c)); if(r.res) r.res.forEach(c=>cells.push(c)); });
   if(!done&&turn===0&&mode==="play"){ (chain.length?sides():["R"]).forEach(s=>spotsFor(s).forEach(sp=>sp.cells.forEach(c=>cells.push(c)))); }
   if(!cells.length) cells.push(...C0());
   let x0=Math.min(...cells.map(c=>c[0])), x1=Math.max(...cells.map(c=>c[0]))+1, y0=Math.min(...cells.map(c=>c[1])), y1=Math.max(...cells.map(c=>c[1]))+1;
@@ -2695,7 +2763,10 @@ function mtEl(rec,g,cls){
   const d=document.createElement("div"), S=skinOf(cfg.skin);
   d.className=`pc mt ${rec.o==="h"?"h":"v"} sk-${S.id}${S.mode==="pips"?" pips":""}${cls?" "+cls:""}${rec.wild?" wild":""}`;
   const gp=Math.max(1,g.s*.02);   // folga menor: a pedra fica mais grossa
-  d.style.left=(g.ox+Math.min(...xs)*g.s+gp)+"px"; d.style.top=(g.oy+Math.min(...ys)*g.s+gp)+"px";
+  // dupla atravessada: 1 casa na fileira, metade da pedra para cada lado da linha
+  const cx=rec.cross?(rec.o==="h"?-.5:0):0, cy=rec.cross?(rec.o==="v"?-.5:0):0;
+  if(rec.cross) d.classList.add("cross");
+  d.style.left=(g.ox+(Math.min(...xs)+cx)*g.s+gp)+"px"; d.style.top=(g.oy+(Math.min(...ys)+cy)*g.s+gp)+"px";
   d.style.width=((rec.o==="h"?2:1)*g.s-2*gp)+"px"; d.style.height=((rec.o==="h"?1:2)*g.s-2*gp)+"px";
   d.style.setProperty("--s",g.s+"px");
   const v=rec.vals||[0,0];
@@ -2723,14 +2794,26 @@ function renderTable(){
   const box=$("table"); if(!box) return; box.innerHTML="";
   const g=tableGeom(); box.style.setProperty("--s",g.s+"px");
   box.style.backgroundSize=(2*g.s)+"px "+(2*g.s)+"px"; box.style.backgroundPosition=g.ox+"px "+g.oy+"px";
+  // cada pedra leva a cor de quem jogou; a última jogada fica contornada
+  const lastRec=plays.length?plays[plays.length-1].rec:(chain.find(r=>r.last)||null);
   chain.forEach(r=>{ const fly=r.fresh&&cfg.anim&&r.from; const el=mtEl(r,g,r.fresh&&cfg.anim&&!fly?"new":""); box.appendChild(el);
+    if(r.owner!==undefined&&r.owner!==null&&r.owner>=0){ el.classList.add("own"); el.style.setProperty("--own",ownCol(r.owner)); }
+    if(r===lastRec&&chain.length>1) el.classList.add("last");
     if(fly) flyIn(el,r.from); r.fresh=false; r.from=null; });
+  // setinhas nas pontas abertas: mostram por onde a fileira continua
+  if(chain.length&&mode==="play"&&!done) sides().forEach(s=>{ const A=arms[s]; if(!A||A.hx===undefined||(lockEnd&&lockEnd.side===s)) return;
+    const sp=nextSpot(s); if(!sp) return; const c=sp.first?sp.cells[0]:sp.cells[sp.cells.length-1];
+    const dx=sp.dx!==undefined?sp.dx:A.dx, dy=sp.dy!==undefined?sp.dy:A.dy;
+    const m=document.createElement("span"); m.className="endtag endarrow";
+    m.style.left=(g.ox+(c[0]+.5)*g.s)+"px"; m.style.top=(g.oy+(c[1]+.5)*g.s)+"px";
+    m.style.setProperty("--rot",(Math.atan2(dy||0,dx||0)*180/Math.PI)+"deg"); m.innerHTML="<i></i>"; box.appendChild(m); });
   // fantasmas de onde jogar
   if(!done&&turn===0&&mode==="play"&&sel!==null&&hand[sel]){
     const t=hand[sel];
     sides().forEach(s=>{
       const ok=s==="C"||fits(t,s)||(ponteArmed&&!(lockEnd&&lockEnd.side===s));
-      const spots=s==="C"?[nextSpot("R")]:ok?spotsFor(s):[nextSpot(s)];
+      let spots=s==="C"?[nextSpot("R")]:ok?spotsFor(s):[nextSpot(s)];
+      if(ok&&dblCross(t)) spots=spots.map(sp=>(s==="C"||!chain.length)?firstCross():(crossOf(sp,arms[s])||sp));
       const many=spots.length>1;
       spots.forEach((spot,k)=>{
         const key=s+k, dir=spot.dir||"s";
@@ -2777,6 +2860,7 @@ function backsHTML(p,i){
   }).join("");
 }
 const AV_COL=["#e0362b","#2e86de","#8e44ad"];
+const ownCol=i=>i===0?"#f5b244":AV_COL[(i-1)%3];
 function renderSeats(){
   const wrap=$("seats"); if(!wrap||mode!=="play"&&!done) { if(wrap) wrap.innerHTML=""; return; }
   wrap.innerHTML="";
@@ -3647,12 +3731,39 @@ function netUseJoker(e,id,tile){
   else if(id==="vulcao"){ opp.forEach(i=>P[i].skip++); note="Erupção! Os adversários perdem a próxima vez."; }
   else return false;
   p.used[id]=true; if(e===0){ used[id]=true; sel=null; sortHand(); msg(note); } else p.note=note;
-  say(e,"usou "+J.n); render(); return true;
+  say(e,"usou "+J.n); render();
+  // aviso no meio da tela para todo mundo (menos para quem usou)
+  if(e!==0) jokerAlert(e,P[e].real||P[e].name,J,sideOf(e)===sideOf(0));
+  for(const [pid,c] of (NET.conns||[])){ const E=NET.pidE[pid]; if(E===undefined||E===e) continue;
+    try{ c.send({t:"jk",w:((e-E)%N+N)%N,name:P[e].real||P[e].name,id,ally:sideOf(e)===sideOf(E)}); }catch(_){} }
+  return true;
+}
+// ---------- aviso de coringa do adversário: raio no meio da tela ----------
+function jokerAlert(who,name,J,ally){
+  if(!J) return;
+  const col=ownCol(who), nm=cleanTxt(name)||"Adversário";
+  const old=$("jkalert"); if(old) old.remove();
+  const el=document.createElement("div"); el.id="jkalert"; el.style.setProperty("--own",col);
+  el.innerHTML=`<div class="ja-flash"></div>`+
+    `<svg class="ja-bolt" viewBox="0 0 64 128" aria-hidden="true"><path d="M40 0 L6 72 H29 L17 128 L60 48 H37 L52 0Z"/></svg>`+
+    `<div class="ja-card" role="alert"><div class="ja-who"><span class="av" style="--c:${col}">${nm[0]}</span><span><b>${nm}</b>${ally?" (parceiro)":""} usou um coringa!</span></div>`+
+    `<div class="ja-j">${jtile(J,84)}</div><b class="ja-n">${J.n}</b><p class="ja-d">${J.d}</p><small>toque para continuar</small></div>`;
+  document.body.appendChild(el);
+  const dur=3000; alertUntil=Date.now()+dur;
+  const close=()=>{ if(!el.isConnected||el.classList.contains("out")) return; el.classList.add("out"); alertUntil=0; setTimeout(()=>el.remove(),260); };
+  el.onclick=close; setTimeout(close,dur);
+  // trovão: estalo agudo e ronco grave
+  tone(1900,.05,0,"square",.08); tone(95,.45,.03,"sawtooth",.2); tone(62,.8,.12,"square",.13); tone(48,.9,.3,"sawtooth",.1);
+  buzz([40,50,90]);
 }
 // ---------- loja online ----------
 function netShopOpen(first){
   NET.phase="shop"; NET.shopId=(NET.shopId||0)+1; NET.first=!!first; NET.ready=new Set();
   P.forEach((p,i)=>{ if(p.bot) NET.ready.add(i); });
+  // tempo da loja: quando acaba, quem não tocou em Pronto segue com o que já tinha
+  NET.shopDl=Date.now()+SHOP_SECS*1000; clearTimeout(NET.shopT);
+  const sid=NET.shopId; NET.shopT=setTimeout(()=>{ if(NET.phase!=="shop"||NET.shopId!==sid) return;
+    P.forEach((p,i)=>{ if(!p.bot&&!NET.ready.has(i)){ NET.ready.add(i); if(i===0) NET.shopWait=true; } }); netShopCheck(); },SHOP_SECS*1000+3000);
   NET.end=null; $("handend").classList.add("hidden"); peekUntil=0;
   netLocalShop(first); hostPush(true);
 }
@@ -3682,23 +3793,36 @@ function netShopCheck(){
   } else { hostPush(); if(mode==="shop") render(); }
 }
 const waitNames=()=>P.filter((p,i)=>!p.bot&&!(NET.ready&&NET.ready.has(i))).map(p=>p.real||p.name);
+const SHOP_SECS=45;
+// quem já deu pronto, na ordem da mesa a partir de quem vê (só pessoas; bots ficam prontos sozinhos)
+const readyList=e=>{ const N=P.length, out=[]; for(let k=0;k<N;k++){ const i=(e+k)%N, p=P[i]; if(p.bot) continue; out.push({n:k===0?"Você":(p.real||p.name),r:!!(NET.ready&&NET.ready.has(i))}); } return out; };
+// relógio da loja: atualiza o contador e, se o tempo acabar, toca em Pronto sozinho com o que você já comprou
+setInterval(()=>{ if(!NET.on||mode!=="shop"||!NET.shopDl) return;
+  if(!NET.shopWait&&Date.now()>=NET.shopDl){ msg("Tempo esgotado: seguindo com o que você já tem.","bad"); netShopReady(); return; }
+  try{ netRenderShop(); }catch(e){} },1000);
 function netRenderShop(){
   $("shoprndline").textContent=firstShop?"Antes da partida":`Antes da rodada ${NET.round}`;
   if(firstShop) $("shopnote").textContent=bought>=FIRST_LIMIT?"Coringa inicial escolhido. Toque em Pronto!":"Você pode comprar apenas 1 coringa para começar a partida.";
   $("skip").innerHTML=NET.shopWait?"Esperando<br>os outros":"Pronto ▶"; $("skip").disabled=!!NET.shopWait;
   const w=(NET.role==="host"?waitNames():NET.waitNames||[]).map(cleanName);
-  $("nextch").innerHTML=`<span class="rn">Partida online · meta ${NET.target} pts</span><b>${NET.shopWait?"Pronto!":"Toque em Pronto quando terminar"}</b><span>${w.length?"Esperando: "+w.join(", "):"Todos prontos"}</span>`;
+  const rl=(NET.role==="host"?readyList(0):NET.rl||[]), nr=rl.filter(x=>x.r).length;
+  const left=Math.max(0,Math.ceil(((NET.shopDl||0)-Date.now())/1000)), tm=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;
+  $("nextch").innerHTML=`<span class="rn">Partida online · meta ${NET.target} pts</span><b>${NET.shopWait?"Pronto!":"Toque em Pronto quando terminar"}</b>`+
+    `<div class="rdybox"><div class="rdycount"><span>Prontos</span><b>${nr}/${rl.length}</b></div>`+
+    `<div class="rdyppl">${rl.map(x=>`<i class="${x.r?"ok":""}" title="${cleanName(x.n)}">${x.r?"✓":""}<em>${cleanName(x.n)}</em></i>`).join("")}</div>`+
+    `<div class="rdytime${left<=10?" low":""}"><span>Tempo</span><b>${NET.shopDl?tm:"–"}</b></div></div>`+
+    `<span>${w.length?"Esperando: "+w.join(", "):"Todos prontos"}</span>`;
 }
 function snapFor(e){
   const N=P.length, R=k=>(e+k)%N, V=i=>(i===null||i===undefined||i<0)?null:((i-e)%N+N)%N, rot=a=>a.map((_,k)=>a[R(k)]);
   const E=NET.end, me=P[e], peek=Date.now()<(me.peekUntil||0);
   const s={t:"state",hn:handNo,turn:V(turn),done,busy:busy||turn!==e,TW,arms,bankN:bank.length,
-    chain:chain.map(r=>({cells:r.cells,vals:r.vals,o:r.o,t:r.t,wild:!!r.wild})),
+    chain:chain.map(r=>({cells:r.cells,vals:r.vals,o:r.o,t:r.t,wild:!!r.wild,cross:!!r.cross,res:r.res||null,owner:V(r.owner),last:!!(plays.length&&plays[plays.length-1].rec===r)})),
     P:Array.from({length:N},(_,k)=>{ const p=P[R(k)], rv=me.rev&&me.rev[R(k)]; return {name:k===0?"Você":p.real||p.name,bot:!!p.bot,n:p.hand.length,hand:(k===0||done||peek)?p.hand:null,rev:k>0&&rv?rv:null,score:p.score,rw:p.rw||0,skip:p.skip||0,lacks:[...p.lacks]}; }),
     talk:Array.from({length:N},(_,k)=>{ const x=talk[R(k)]; return x&&x.until>Date.now()?{t:x.t,ms:x.until-Date.now()}:null; }),
     end:E&&{...E,winner:V(E.winner),won:rot(E.won),champ:rot(E.champ),rw:rot(E.rw||[]),gain:rot(E.gain||[])},
     info:{mode:NET.mode,target:NET.target,code:NET.code,shop:!!NET.shop,rounds:NET.rounds,round:NET.round},
-    phase:NET.phase||"play",shopId:NET.shopId||0,first:!!NET.first,wait:NET.phase==="shop"?waitNames():[],
+    phase:NET.phase||"play",shopId:NET.shopId||0,first:!!NET.first,wait:NET.phase==="shop"?waitNames():[],rl:NET.phase==="shop"?readyList(e):[],dl:NET.phase==="shop"?Math.max(0,(NET.shopDl||0)-Date.now()):0,
     coins:me.coins||0,jk:me.jk||[],used:me.used||{},ponte:!!me.ponte,peek:peek?me.peekUntil-Date.now():0,note:me.note||""};
   me.note="";
   return s;
@@ -3816,6 +3940,7 @@ function clientData(m){
     return;
   }
   if(m.t==="state") clientApply(m);
+  if(m.t==="jk"){ const J=JOKERS.find(x=>x.id===String(m.id||"")); if(J) jokerAlert(num(m.w),m.name,J,!!m.ally); }
 }
 function clientApply(s){
   const first=!NET.on, shopPhase=s.phase==="shop";
@@ -3835,6 +3960,8 @@ function clientApply(s){
   arms={L:arm(A.L),R:arm(A.R)};
   let fresh=0;
   chain=(s.chain||[]).slice(0,30).map(r=>{ const rec={cells:(r.cells||[]).slice(0,2).map(T2),vals:T2(r.vals),o:r.o==="v"?"v":"h",t:T2(r.t),wild:!!r.wild};
+    if(r.cross){ rec.cross=true; rec.res=(Array.isArray(r.res)?r.res:[]).slice(0,2).map(T2); }
+    if(r.owner!==null&&r.owner!==undefined) rec.owner=num(r.owner); if(r.last) rec.last=true;
     rec.fresh=!shopPhase&&handNo===prevHn&&!prevKeys.has(rec.t+"|"+rec.cells); if(rec.fresh) fresh++; return rec; });
   bank=new Array(Math.min(28,num(s.bankN))).fill(0);
   lockEnd=null; banNum=null; chs=[];
@@ -3842,6 +3969,8 @@ function clientApply(s){
   // ---- fase de loja: cada um compra no próprio aparelho ----
   if(shopPhase){
     NET.waitNames=(s.wait||[]).slice(0,4).map(cleanName);
+    NET.rl=(Array.isArray(s.rl)?s.rl:[]).slice(0,4).map(x=>({n:cleanName(x&&x.n),r:!!(x&&x.r)}));
+    NET.shopDl=Date.now()+Math.min(600000,num(s.dl));
     $("handend").classList.add("hidden");
     if(num(s.shopId)!==NET.shopId){ NET.shopId=num(s.shopId); coins=num(s.coins); jokers=myJokers(); netLocalShop(!!s.first); }
     else if(mode==="shop") render();
