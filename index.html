@@ -2189,7 +2189,8 @@ function spotsFor(side){
       for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ const k=(x+dx)+","+(y+dy); if(!seen.has(k)&&Math.abs(x+dx-TW/2)<=TW&&Math.abs(y+dy)<=TW){ seen.add(k); q.push([x+dx,y+dy]); } } }
     ok=[all[0]];
   }
-  return ok;
+  // como no dominó de mesa: a fileira segue reta e só dobra quando chega na borda (uma opção por ponta)
+  return ok.slice(0,1);
 }
 // posição padrão (bots e quando não se escolhe): a primeira opção livre, na ordem de preferência
 function nextSpot(side){ return spotsFor(side)[0]; }
