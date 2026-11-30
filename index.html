@@ -1492,6 +1492,10 @@ small.lockmsg{display:block;font-size:12px;color:var(--gold);margin-top:6px}
 body.widegame.lay3 .opps.m3 .pos-l .seat-hand,body.widegame.lay3 .opps.m3 .pos-r .seat-hand{gap:8px!important}
 body.widegame.lay3 .opps.m3 .pos-l .tile.opp,body.widegame.lay3 .opps.m3 .pos-r .tile.opp{--u:.8px}
 @media (max-width:759px){#seats .opp-seat .tile.opp{--u:.75px} .opps.m3 .opp-seat .tile.opp{--u:.5px}}
+
+/* pedras do bot de cima na mesma proporção das laterais (pedra de dominó, ~1:2): mantém a altura e afina a largura */
+#seats .opp-seat.pos-t .tile.opp{width:auto!important;aspect-ratio:1/2.2}
+body:not(.widegame) #seats .opps.m3 .pos-l .tile.opp,body:not(.widegame) #seats .opps.m3 .pos-r .tile.opp,body:not(.widegame) .opps.m3 .pos-l .tile.opp,body:not(.widegame) .opps.m3 .pos-r .tile.opp{width:auto!important;aspect-ratio:1/2.2}
 </style>
 </head>
 <body>
