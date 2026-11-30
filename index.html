@@ -3889,24 +3889,23 @@ function placeRail(){
     document.body.classList.add("widegame");
     // 1×3: os dois bots dos lados ficam em pé ao lado da mesa e os coringas descem para baixo do painel
     const hud=document.querySelector("#game>.hud"), hr0=hud?hud.getBoundingClientRect():null;
-    const cwL=main?main.clientWidth:600;
-    const lay3=gameMode===3&&!!hr0&&hr0.width>0&&cwL-90-2*142>=300;   // bots dos lados só se couberem junto com os coringas
+    const lay3=gameMode===3&&!!hr0&&hr0.width>0;
     document.body.classList.toggle("lay3",lay3);
     const cw0=main?main.clientWidth:600, fits=lay3||(gameMode===3&&cw0-90-2*204>=360);
     document.body.classList.toggle("sideseats",fits);
     const side=lay3?142:fits?204:0;
     const cw=cw0, hh=hr?hr.offsetHeight:110, op=$("seats"), oh=op?op.offsetHeight+10:0;
-    const w=Math.round(Math.max(300,Math.min(cw-90-2*side,window.innerHeight-hh-oh-46,640))), h=w;
+    const w=Math.round(Math.max(300,Math.min(cw-(lay3?0:90)-2*side,window.innerHeight-hh-oh-46,640))), h=w;
     if(op) op.style.setProperty("--tw",w+"px");
     if(op) op.style.width=(fits||gameMode!==3?w:Math.min(cw0,Math.max(w,540)))+"px";
     bw.style.setProperty("width",w+"px","important"); bw.style.setProperty("height",h+"px","important");
     const r=bw.getBoundingClientRect(); if(!r.width) return;
-    const sh=false?Math.max(28,Math.min(60,Math.floor(((hr0.width-24)/slotsN()-6)/.82),window.innerHeight-hr0.bottom-66)):Math.max(24,Math.min(62,Math.floor((r.height-116)/slotsN()-6)));
+    const sh=lay3?Math.max(28,Math.min(60,Math.floor(((hr0.width-24)/slotsN()-6)/.82),window.innerHeight-hr0.bottom-66)):Math.max(24,Math.min(62,Math.floor((r.height-116)/slotsN()-6)));
     rail.style.setProperty("--sh",sh+"px"); rail.style.setProperty("--sk",(sh/62).toFixed(3)); rail.style.setProperty("--sg",(sh<46?5:8)+"px");
     rail.classList.add("glued");
     const mg=$("msg"); if(mg){ mg.style.maxWidth=(r.width-24)+"px"; const op=(mg.offsetParent||document.body).getBoundingClientRect(); mg.style.top=Math.round(r.bottom-op.top-58)+"px"; }
-    rail.classList.toggle("horiz",false);
-    if(false){ const hr1=hud.getBoundingClientRect(), rh=rail.offsetHeight; let top=window.innerHeight-rh-14; if(top<hr1.bottom+12) top=hr1.bottom+12;
+    rail.classList.toggle("horiz",lay3);
+    if(lay3){ const hr1=hud.getBoundingClientRect(), rh=rail.offsetHeight; let top=window.innerHeight-rh-14; if(top<hr1.bottom+12) top=hr1.bottom+12;
       rail.style.left=(hr1.left+window.scrollX)+"px"; rail.style.top=(top+window.scrollY)+"px"; rail.style.width=hr1.width+"px"; }
     else { rail.style.width=""; rail.style.left=(r.right+16+side+window.scrollX)+"px"; rail.style.top=(r.top+window.scrollY)+"px"; }
   } else {
