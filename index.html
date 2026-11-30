@@ -1498,7 +1498,7 @@ body.widegame.lay3 .opps.m3 .pos-l .tile.opp,body.widegame.lay3 .opps.m3 .pos-r 
 body:not(.widegame) #seats .opps.m3 .pos-l .tile.opp,body:not(.widegame) #seats .opps.m3 .pos-r .tile.opp,body:not(.widegame) .opps.m3 .pos-l .tile.opp,body:not(.widegame) .opps.m3 .pos-r .tile.opp{width:auto!important;aspect-ratio:1/2.2}
 
 /* ===== mesa em perspectiva (desenho do Luiz): a mesa e os bots formam uma peça só, inclinada; sua mão fica de pé embaixo ===== */
-.mesa3d-out{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;perspective:1500px;perspective-origin:50% 20%;--tilt:30deg;margin-bottom:22px}
+.mesa3d-out{position:relative;display:flex;flex-direction:column;align-items:center;width:100%;perspective:1500px;perspective-origin:50% 20%;--tilt:45deg;margin-bottom:22px}
 .mesa3d{display:flex;flex-direction:column;align-items:center;width:100%;transform-style:preserve-3d;transform:rotateX(var(--tilt));transform-origin:50% 100%}
 .mesa3d #seats,.mesa3d .opp-seat{transform-style:preserve-3d}
 .mesa3d-out,.mesa3d{pointer-events:none}
@@ -1510,10 +1510,12 @@ body:not(.widegame) #seats .opps.m3 .pos-l .tile.opp,body:not(.widegame) #seats 
 .mesa3d .opp-seat{transform:none}
 .mesa3d .opp-seat .seat-hand{transform:none!important}
 .mesa3d .opp-seat .seat-id{transform-origin:50% 100%;transform:rotateX(calc(-1 * var(--tilt)))}
+.mesa3d .opp-seat .seat-hand::after,.mesa3d .opp-seat .seat-hand::before{display:none!important}
+.mesa3d #seats .opp-seat.pos-t .tile.opp{aspect-ratio:1/2}
 .mesa3d #seats .opp-seat .tile.opp{box-shadow:0 3px 0 #cdbf9f,0 5px 0 #8a7a52,0 7px 6px rgba(0,0,0,.35)!important}
-#game #hand{transform:perspective(1100px) rotateX(calc(var(--tilt3d,30deg) * .55));transform-origin:50% 0}
-@media (max-width:759px){ #game #hand{--tilt3d:24deg} }
-@media (max-width:759px){ .mesa3d-out{--tilt:24deg;perspective:1100px;margin-bottom:18px} }
+#game #hand{transform:perspective(1100px) rotateX(calc(var(--tilt3d,45deg) * .55));transform-origin:50% 0}
+@media (max-width:759px){ #game #hand{--tilt3d:38deg} }
+@media (max-width:759px){ .mesa3d-out{--tilt:38deg;perspective:1100px;margin-bottom:18px} }
 </style>
 </head>
 <body>
